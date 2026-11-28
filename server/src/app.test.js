@@ -16,6 +16,11 @@ describe('the API', () => {
     expect(answer.body).toEqual({ error: 'Forbidden host' });
   });
 
+  it('does not answer the old turnstile route', async () => {
+    const answer = await api.post('/api/turnstile/open', { tag: 'TG-204817' });
+    expect(answer.status).toBe(404);
+  });
+
   it('answers an unknown /api path with 404 and an error body', async () => {
     const answer = await api.get('/api/nothing-here');
     expect(answer.status).toBe(404);

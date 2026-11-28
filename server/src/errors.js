@@ -40,3 +40,11 @@ export class UnprocessableError extends HttpError {
     super(422, message, fields);
   }
 }
+
+/** 409 from the turnstile: the member may not come in, and `reason` says which rule refused. */
+export class DeniedError extends HttpError {
+  constructor(message, reason) {
+    super(409, message);
+    this.reason = reason;
+  }
+}
