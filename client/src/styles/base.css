@@ -1,0 +1,52 @@
+/* GymDesk: the colors and the measures every screen uses. */
+:root {
+  --surface: #f7f5f9;
+  --raised: #ffffff;
+  --sunken: #ece8f0;
+  --ink: #1d1524;
+  --muted: #62586c;
+  --border: #e1dbe6;
+  --border-strong: #c6bccf;
+  --brand: #4a1d5f;
+  --brand-strong: #35133f;
+  --brand-soft: #f0e6f5;
+  --side-bg: #2a1035;
+  --side-ink: #e9def0;
+  --side-muted: #b9a6c6;
+  --pop-bg: #c8f03c;
+  --pop-ink: #1d1524;
+  --accent: #4d6a00;
+  --accent-soft: #eef8cf;
+  --ok: #1d6b45;
+  --ok-soft: #e1f2e8;
+  --warn: #8a5300;
+  --warn-soft: #fcf0d6;
+  --danger: #b3261e;
+  --danger-soft: #fdebe9;
+  --info: #1f4e8c;
+  --info-soft: #e4eefb;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgb(29 21 36 / 6%), 0 4px 16px rgb(29 21 36 / 6%);
+  --font: 'Inter Variable', Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font:
+    15px/1.5 var(--font);
+  min-width: 375px;
+}
