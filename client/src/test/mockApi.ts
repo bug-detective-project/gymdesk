@@ -137,3 +137,92 @@ export const CHLOE_RENEWAL = {
   visits: null,
   packExpiresOn: null,
 };
+
+const member = (id: number, firstName: string, lastName: string, planId: number, extra: Record<string, unknown> = {}) => {
+  const found = PLANS.find((item) => item.id === planId)!;
+  return {
+    id,
+    firstName,
+    lastName,
+    email: `${firstName}.${lastName}@example.com`.toLowerCase().replaceAll(' ', ''),
+    keyTag: `TG-${300000 + id}`,
+    locationId: 1,
+    plan: { id: found.id, name: found.name, kind: found.kind },
+    status: 'active',
+    daysLate: 0,
+    visitsLeft: null,
+    lastVisit: '2026-12-02T01:05:00.000Z',
+    dueOn: '2026-12-20',
+    ...extra,
+  };
+};
+
+/** Members of the sample chain, in the order the server sends them (by family name, as a person would file them). */
+export const MEMBERS = [
+  member(16, 'Inés', 'Álvarez', 3),
+  member(1, 'Marcus', 'Bell', 1, { keyTag: 'TG-204817', dueOn: '2027-01-01', lastVisit: '2026-12-03T00:42:00.000Z' }),
+  member(12, 'Zoë', 'Castellanos', 2, { dueOn: '2027-03-02' }),
+  member(9, 'Sofia', 'de la Cruz', 1, { status: 'frozen', locationId: 2, lastVisit: '2026-11-10T01:00:00.000Z' }),
+  member(3, 'Luis', 'Herrera', 4, { status: 'no_visits', visitsLeft: 0, dueOn: null }),
+  member(4, 'Hannah', 'Kim', 1, { status: 'overdue', daysLate: 13, dueOn: '2026-11-20' }),
+  member(13, 'Liam', 'O\'Brien', 1, { locationId: 3 }),
+  member(2, 'Grace', 'Okafor', 4, { visitsLeft: 4, dueOn: null, locationId: 2 }),
+  member(5, 'Owen', 'Park', 1, { status: 'grace', daysLate: 5, dueOn: '2026-11-28' }),
+  member(14, 'Ángel', 'Ramírez', 2, { locationId: 2, dueOn: '2027-08-14' }),
+  member(10, 'Anna', 'van der Berg', 2, { status: 'canceled', locationId: 2, lastVisit: null }),
+  member(11, 'Dmitri', 'Volkov', 5, { visitsLeft: 0, dueOn: null }),
+];
+
+/** `count` more members, all active on the monthly plan, after the ones above. */
+export const moreMembers = (count: number) => Array.from({ length: count }, (_item, index) => member(100 + index, 'Member', `Number ${String(index + 1).padStart(2, '0')}`, 1));
+
+export const MARCUS_PROFILE = {
+  member: {
+    ...MEMBERS[1],
+    phone: '(303) 555-0142',
+    birthday: '1991-06-02',
+    joinedOn: '2023-03-14',
+    paidThrough: '2026-12-31',
+    packExpiresOn: null,
+    frozenFrom: null,
+    frozenUntil: null,
+    canceledOn: null,
+    emergencyContact: 'Dana Bell · (303) 555-0177',
+  },
+  plan: PLANS[0],
+  payments: [
+    { id: 3, ref: 'December', dueOn: '2026-12-01', paidOn: '2026-12-01', method: 'card', amountCents: 4900 },
+    { id: 2, ref: 'November', dueOn: '2026-11-01', paidOn: '2026-11-03', method: 'cash', amountCents: 4900 },
+  ],
+  nextPayment: { dueOn: '2027-01-01', amountCents: 4900 },
+  visits: [
+    { id: 90, day: '2026-12-02', location: 'Denver LoDo', checkedInAt: '2026-12-03T01:05:00.000Z', checkedOutAt: '2026-12-03T02:20:00.000Z' },
+    { id: 80, day: '2026-11-30', location: 'Boulder', checkedInAt: '2026-11-30T16:10:00.000Z', checkedOutAt: '2026-11-30T17:02:00.000Z' },
+  ],
+  visitsLast30Days: 14,
+  visitsThisYear: 162,
+};
+
+export const CHANGE_QUOTE = {
+  lines: [...ANNUAL_QUOTE.lines, { label: 'Credit for the days already paid', cents: -4584 }],
+  dueCents: 45396,
+  paidThrough: '2027-12-02',
+  visits: null,
+  packExpiresOn: null,
+};
+
+export const REPORT = {
+  from: '2026-11-27',
+  to: '2026-12-03',
+  visits: 4318,
+  members: 1092,
+  busiestHour: { hour: 6, checkins: 412 },
+  averageStayMinutes: 68,
+  byDay: [598, 471, 389, 742, 705, 688, 725].map((visits, index) => ({ day: ['2026-11-27', '2026-11-28', '2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03'][index], visits })),
+  byLocation: [
+    { locationId: 1, name: 'Denver LoDo', visits: 1904, members: 468 },
+    { locationId: 2, name: 'Boulder', visits: 1377, members: 352 },
+    { locationId: 3, name: 'Fort Collins', visits: 1037, members: 291 },
+  ],
+  byHour: Array.from({ length: 16 }, (_item, index) => ({ hour: 5 + index, checkins: index === 1 ? 412 : 40 + index * 7 })),
+};

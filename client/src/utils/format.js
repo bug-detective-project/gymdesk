@@ -25,3 +25,8 @@ export function formatLongDay(day) {
 export function formatTime(iso) {
   return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: TIME_ZONE });
 }
+
+// Dec 3, 5:42 PM, on the clocks of the gyms
+export function formatDayTime(iso) {
+  return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: TIME_ZONE });
+}

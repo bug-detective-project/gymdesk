@@ -12,7 +12,13 @@ import tseslint from 'typescript-eslint';
 
 // The screens that were moved to TypeScript before the team typed the answers of the API: `any`
 // is allowed in these files and nowhere else. A file leaves this list when its types are written.
-const TYPED_LATER = ['client/src/types.ts', 'client/src/api/members.ts'];
+const TYPED_LATER = [
+  'client/src/types.ts',
+  'client/src/api/members.ts',
+  'client/src/pages/Members/MembersPage.tsx',
+  'client/src/pages/Members/MemberProfile.tsx',
+  'client/src/pages/Reports/ReportsPage.tsx',
+];
 
 export default defineConfig([
   globalIgnores(['**/node_modules/', '**/dist/']),

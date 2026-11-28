@@ -4,7 +4,10 @@ import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
 import BillingPage from './pages/Billing/BillingPage';
 import AddMember from './pages/Members/AddMember';
+import { MemberProfile } from './pages/Members/MemberProfile';
+import { MembersPage } from './pages/Members/MembersPage';
 import PlansPage from './pages/Plans/PlansPage';
+import { ReportsPage } from './pages/Reports/ReportsPage';
 
 function Soon(props) {
   return (
@@ -71,12 +74,12 @@ function App() {
         <main className="content" key={location.pathname}>
           <Routes>
             <Route path="/" element={<Soon title="Check-in" />} />
-            <Route path="/members" element={<Soon title="Members" />} />
+            <Route path="/members" element={<MembersPage />} />
             <Route path="/members/new" element={<AddMemberRoute />} />
-            <Route path="/members/:id" element={<Soon title="Member" />} />
+            <Route path="/members/:id" element={<MemberProfile />} />
             <Route path="/plans" element={<PlansPage />} />
             <Route path="/billing" element={<BillingRoute />} />
-            <Route path="/reports" element={<Soon title="Attendance" />} />
+            <Route path="/reports" element={<ReportsPage />} />
             <Route path="*" element={<Soon title="Not found" />} />
           </Routes>
         </main>

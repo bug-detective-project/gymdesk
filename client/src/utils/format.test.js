@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDay, formatLongDay, formatMoney, formatTime } from './format';
+import { formatDay, formatDayTime, formatLongDay, formatMoney, formatTime } from './format';
 import { formatMoney as formatSigned } from './money.ts';
 
 describe('how the screens write money and dates', () => {
@@ -19,5 +19,6 @@ describe('how the screens write money and dates', () => {
     expect(formatLongDay('2026-12-03')).toBe('Thursday, December 3, 2026');
     // 00:42 UTC on December 4 is 5:42 PM of December 3 in Denver.
     expect(formatTime('2026-12-04T00:42:00.000Z')).toBe('5:42 PM');
+    expect(formatDayTime('2026-12-04T00:42:00.000Z')).toBe('Dec 3, 5:42 PM');
   });
 });

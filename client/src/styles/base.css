@@ -283,3 +283,43 @@ textarea {
     transition: none;
   }
 }
+
+/* The list of members. */
+.member-list__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.member-list__search {
+  flex: 1 1 240px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  padding: 9px 11px;
+}
+
+.member-list__add {
+  border-radius: 9px;
+  background: var(--brand);
+  color: #fff;
+  padding: 9px 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.member-list__table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--raised);
+}
+
+.member-list__row td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.member-list__count {
+  color: var(--muted);
+  font-size: 13px;
+}
