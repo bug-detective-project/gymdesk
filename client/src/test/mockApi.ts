@@ -226,3 +226,51 @@ export const REPORT = {
   ],
   byHour: Array.from({ length: 16 }, (_item, index) => ({ hour: 5 + index, checkins: index === 1 ? 412 : 40 + index * 7 })),
 };
+
+const facts = (id: number, firstName: string, lastName: string, planId: number, extra: Record<string, unknown> = {}) => {
+  const found = PLANS.find((item) => item.id === planId)!;
+  return {
+    id,
+    firstName,
+    lastName,
+    keyTag: `TG-${300000 + id}`,
+    homeLocationId: 1,
+    joinedOn: '2024-05-10',
+    plan: { id: found.id, name: found.name, kind: found.kind },
+    paidThrough: '2026-12-31',
+    dueOn: '2027-01-01',
+    dueCents: found.priceCents,
+    visitsLeft: null,
+    packExpiresOn: null,
+    frozenFrom: null,
+    frozenUntil: null,
+    canceledOn: null,
+    visitedToday: false,
+    visitsLast30Days: 9,
+    openVisitId: null,
+    ...extra,
+  };
+};
+const pack = { paidThrough: null, dueOn: null, dueCents: null, packExpiresOn: '2027-04-12' };
+
+/** What the check-in screen is told about the members of the mocks. */
+export const FACTS = {
+  marcus: facts(1, 'Marcus', 'Bell', 1, { keyTag: 'TG-204817', joinedOn: '2023-03-14', visitsLast30Days: 14 }),
+  grace: facts(2, 'Grace', 'Okafor', 4, { ...pack, visitsLeft: 4, homeLocationId: 2 }),
+  luis: facts(3, 'Luis', 'Herrera', 4, { ...pack, visitsLeft: 0, packExpiresOn: '2027-03-20' }),
+  hannah: facts(4, 'Hannah', 'Kim', 1, { paidThrough: '2026-11-19', dueOn: '2026-11-20' }),
+  owen: facts(5, 'Owen', 'Park', 1, { paidThrough: '2026-11-27', dueOn: '2026-11-28' }),
+};
+
+export const NOW = {
+  present: 37,
+  capacity: 120,
+  checkinsToday: 214,
+  deniedToday: 9,
+  attention: { overdueDeniedToday: 4, packsWithOneVisit: 2 },
+  latest: [
+    { id: 'in-1', name: 'Zoë Castellanos', plan: 'Annual Unlimited', kind: 'in', at: '2026-12-04T00:39:00.000Z' },
+    { id: 'denied-7', name: 'Luis Herrera', plan: '10-Visit Pack', kind: 'denied', at: '2026-12-04T00:31:00.000Z' },
+    { id: 'out-3', name: 'Avery Collins', plan: 'Student Monthly', kind: 'out', at: '2026-12-04T00:28:00.000Z' },
+  ],
+};

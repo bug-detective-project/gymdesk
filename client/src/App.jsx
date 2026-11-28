@@ -3,6 +3,7 @@ import { Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
 import BillingPage from './pages/Billing/BillingPage';
+import { CheckInPage } from './pages/CheckIn/CheckInPage';
 import AddMember from './pages/Members/AddMember';
 import { MemberProfile } from './pages/Members/MemberProfile';
 import { MembersPage } from './pages/Members/MembersPage';
@@ -73,7 +74,7 @@ function App() {
         />
         <main className="content" key={location.pathname}>
           <Routes>
-            <Route path="/" element={<Soon title="Check-in" />} />
+            <Route path="/" element={<CheckInPage />} />
             <Route path="/members" element={<MembersPage />} />
             <Route path="/members/new" element={<AddMemberRoute />} />
             <Route path="/members/:id" element={<MemberProfile />} />

@@ -1,0 +1,56 @@
+/** What the server tells the check-in screen about a member. */
+export interface Facts {
+  id: number;
+  firstName: string;
+  lastName: string;
+  keyTag: string;
+  homeLocationId: number;
+  joinedOn: string;
+  plan: { id: number; name: string; kind: 'monthly' | 'annual' | 'pack' };
+  /** The last paid day of a monthly or annual plan; null for a pack. */
+  paidThrough: string | null;
+  dueOn: string | null;
+  dueCents: number | null;
+  /** The visits left in a pack. Null is a plan with no limit, which is not the same as zero. */
+  visitsLeft: number | null;
+  packExpiresOn: string | null;
+  frozenFrom: string | null;
+  frozenUntil: string | null;
+  canceledOn: string | null;
+  visitedToday: boolean;
+  visitsLast30Days: number;
+  openVisitId: number | null;
+}
+
+export interface Verdict {
+  allowed: boolean;
+  title: string;
+  detail: string;
+}
+
+export interface LatestEvent {
+  id: string;
+  name: string;
+  plan: string;
+  kind: 'in' | 'out' | 'denied';
+  at: string;
+}
+
+/** What is going on at a location today. */
+export interface LocationNow {
+  present: number;
+  capacity: number;
+  checkinsToday: number;
+  deniedToday: number;
+  attention: { overdueDeniedToday: number; packsWithOneVisit: number };
+  latest: LatestEvent[];
+}
+
+export interface Visit {
+  id: number;
+  memberId: number;
+  locationId: number;
+  day: string;
+  checkedInAt: string;
+  checkedOutAt: string | null;
+}
