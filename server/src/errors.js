@@ -10,6 +10,13 @@ export class HttpError extends Error {
   }
 }
 
+/** 400: the request asks for something the API does not know how to answer. */
+export class BadRequestError extends HttpError {
+  constructor(message) {
+    super(400, message);
+  }
+}
+
 /** 404: what the request names does not exist. */
 export class NotFoundError extends HttpError {
   constructor(message) {
@@ -17,11 +24,13 @@ export class NotFoundError extends HttpError {
   }
 }
 
-/** 409: the request is well formed, and the state of the member, the plan or the payment does not allow it. */
+/**
+ * 409: the request is well formed, and the state of the member, the plan or the payment does not
+ * allow it. `fields` names the field of the form the conflict is about, when there is one.
+ */
 export class ConflictError extends HttpError {
-  constructor(message, extra) {
-    super(409, message);
-    this.extra = extra;
+  constructor(message, fields) {
+    super(409, message, fields);
   }
 }
 

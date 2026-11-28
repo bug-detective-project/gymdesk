@@ -1,4 +1,5 @@
 import { addDays, addMonths, momentAt } from '../clock.js';
+import { refFor } from '../services/billing.js';
 import { annualPriceCents } from '../services/pricing.js';
 import { TWO_GYMS } from './members.js';
 import { LOCATIONS } from './plans.js';
@@ -9,13 +10,10 @@ const HISTORY_DAYS = 60;
 const TODAY_AT = { denver: { present: 12, left: 6 }, boulder: { present: 7, left: 5 }, fortCollins: { present: 5, left: 4 } };
 /** Check-ins bunch up before work and after it. */
 const BUSY_HOURS = [5, 6, 6, 6, 7, 7, 8, 9, 11, 12, 12, 15, 16, 17, 17, 17, 18, 18, 19, 20];
-const MONTH = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' });
-const SHORT_MONTH = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 const locationId = (key) => LOCATIONS.findIndex((location) => location.key === key) + 1;
 const fullName = (spec) => `${spec.first} ${spec.last}`;
 const pad = (number) => String(number).padStart(2, '0');
-const noon = (day) => new Date(`${day}T12:00:00Z`);
 
 /**
  * The visits, payments and refused check-ins of the sample chain. `members` are the roster entries
@@ -147,14 +145,13 @@ function paymentsOf(member, today, random) {
 
   if (plan.kind === 'pack') {
     const bought = addDays(today, spec.bought);
-    return [row(plan.name, bought, bought, method(), plan.priceCents)];
+    return [row(refFor(plan, bought), bought, bought, method(), plan.priceCents)];
   }
   const nextDue = addDays(addDays(today, spec.through), 1);
   if (plan.kind === 'annual') {
     const due = addMonths(nextDue, -12);
     const start = due < spec.joined ? spec.joined : due;
-    const ref = `${SHORT_MONTH.format(noon(start))} to ${SHORT_MONTH.format(noon(addDays(today, spec.through)))}`;
-    return [row(ref, start, paidOn(start, random.between(0, 3)), method(), annualPriceCents(plan.priceCents, plan.discountPercent))];
+    return [row(refFor(plan, start, addDays(today, spec.through)), start, paidOn(start, random.between(0, 3)), method(), annualPriceCents(plan.priceCents, plan.discountPercent))];
   }
   const known = spec.payments ?? [];
   const rows = [];
@@ -164,7 +161,7 @@ function paymentsOf(member, today, random) {
       break;
     }
     const [how, delay] = known[back - 1] ?? [method(), random.between(0, 3)];
-    rows.push(row(MONTH.format(noon(due)), due, paidOn(due, delay), how, plan.priceCents));
+    rows.push(row(refFor(plan, due), due, paidOn(due, delay), how, plan.priceCents));
   }
   return rows;
 }

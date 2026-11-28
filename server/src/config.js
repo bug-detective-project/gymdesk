@@ -11,3 +11,6 @@ export function databaseUrl(env = process.env) {
   }
   return url;
 }
+
+// The billing screen that replaced the monthly spreadsheet. Every gym has been on it for years.
+export const USE_NEW_BILLING = true;

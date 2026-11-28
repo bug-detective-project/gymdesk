@@ -57,3 +57,19 @@ export function freeze(member, from, until) {
   const days = daysBetween(from, until) + 1;
   return { frozen_from: from, frozen_until: until, paid_through: addDays(member.paid_through, days) };
 }
+
+const MONTH = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' });
+const SHORT_MONTH = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const noon = (day) => new Date(`${day}T12:00:00Z`);
+
+// What a payment is for, as the statements show it: "December" for a month,
+// "Nov 2026 to Nov 2027" for a year, the name of the pack for a pack.
+export function refFor(plan, due, paidThrough) {
+  if (plan.kind === 'pack') {
+    return plan.name;
+  }
+  if (plan.kind === 'annual') {
+    return `${SHORT_MONTH.format(noon(due))} to ${SHORT_MONTH.format(noon(paidThrough))}`;
+  }
+  return MONTH.format(noon(due));
+}

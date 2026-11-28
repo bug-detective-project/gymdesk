@@ -1,6 +1,10 @@
 import express from 'express';
 import { TIME_ZONE, today } from './clock.js';
 import { HttpError } from './errors.js';
+import locationRoutes from './routes/locations.js';
+import memberRoutes from './routes/members.js';
+import paymentRoutes from './routes/payments.js';
+import planRoutes from './routes/plans.js';
 
 /**
  * The API of GymDesk. `deps.log` receives the errors nobody planned for; the tests give their own.
@@ -15,6 +19,11 @@ export function createApp(deps = {}) {
   app.get('/api/today', (_req, res) => {
     res.json({ today: today(), timeZone: TIME_ZONE });
   });
+
+  app.use('/api', locationRoutes);
+  app.use('/api', planRoutes);
+  app.use('/api', memberRoutes);
+  app.use('/api', paymentRoutes);
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found' });
@@ -47,7 +56,7 @@ function allowedHost(req, res, next) {
 function handleError(log) {
   return (error, _req, res, _next) => {
     if (error instanceof HttpError) {
-      res.status(error.status).json({ error: error.message, ...(error.fields && { fields: error.fields }), ...error.extra });
+      res.status(error.status).json({ error: error.message, ...(error.fields && { fields: error.fields }) });
       return;
     }
     // A body that is not JSON, or too large.
