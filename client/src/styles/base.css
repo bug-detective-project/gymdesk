@@ -46,7 +46,6 @@ body {
   margin: 0;
   background: var(--surface);
   color: var(--ink);
-  font:
-    15px/1.5 var(--font);
+  font: 15px/1.5 var(--font);
   min-width: 375px;
 }
