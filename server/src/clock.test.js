@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, addMonths, dayOf, daysBetween, daysInMonth, now, today } from './clock.js';
+import { addDays, addMonths, dayOf, daysBetween, daysInMonth, momentAt, now, today } from './clock.js';
 
 describe('the calendar of the gyms', () => {
   it('reads the fixed day', () => {
@@ -39,6 +39,12 @@ describe('the calendar of the gyms', () => {
   it('knows how many days a month has', () => {
     expect(daysInMonth('2026-12-03')).toBe(31);
     expect(daysInMonth('2028-02-10')).toBe(29);
+  });
+
+  it('gives the moment of a time on the wall clocks of the gyms', () => {
+    // Denver is 7 hours behind UTC in December and 6 in June.
+    expect(momentAt('2026-12-03', '06:15:00').toISOString()).toBe('2026-12-03T13:15:00.000Z');
+    expect(momentAt('2026-06-03', '06:15:00').toISOString()).toBe('2026-06-03T12:15:00.000Z');
   });
 
   it('gives the fixed day with the time it is now in Denver', () => {

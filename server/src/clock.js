@@ -45,8 +45,13 @@ export function now(env = process.env) {
   if (!fixed || !DAY.test(fixed)) {
     return moment;
   }
-  // Read the fixed day and the current time as if they were UTC, then move by the zone's offset.
-  const guess = new Date(`${fixed}T${wallClock(moment).time}Z`);
+  return momentAt(fixed, wallClock(moment).time);
+}
+
+/** The moment the wall clocks of the gyms show a day and a time ('06:15:00'). */
+export function momentAt(day, time) {
+  // Read the day and the time as if they were UTC, then move by the zone's offset at that moment.
+  const guess = new Date(`${day}T${time}Z`);
   const shown = wallClock(guess);
   const offset = guess.getTime() - Date.parse(`${shown.day}T${shown.time}Z`);
   return new Date(guess.getTime() + offset);
