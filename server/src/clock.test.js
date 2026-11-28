@@ -10,7 +10,7 @@ describe('the calendar of the gyms', () => {
     expect(today({ GYMDESK_TODAY: 'tomorrow' })).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
-  it("gives Denver's day at 05:00 UTC", () => {
+  it('gives the day of Denver at 05:00 UTC', () => {
     expect(dayOf(new Date('2026-12-04T05:00:00Z'))).toBe('2026-12-03');
   });
 
