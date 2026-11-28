@@ -214,7 +214,8 @@ textarea {
   font-size: 13px;
 }
 
-.topbar__menu {
+/* The menu button is a .btn: both classes, so this wins over the button's own display. */
+.btn.topbar__menu {
   display: none;
 }
 
@@ -259,7 +260,7 @@ textarea {
     padding: 10px 14px;
   }
 
-  .topbar__menu {
+  .btn.topbar__menu {
     display: inline-flex;
   }
 

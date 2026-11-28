@@ -240,6 +240,25 @@ input.input {
 .form .wide {
   grid-column: 1 / -1;
 }
+/* A select that reads as a button: the location of the top bar, the plan filter of the members. */
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--raised);
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-weight: 600;
+}
+
+.pick select {
+  border: 0;
+  background: none;
+  font-weight: 600;
+  padding: 0 2px;
+}
+
 .toolbar {
   display: flex;
   gap: 10px;
