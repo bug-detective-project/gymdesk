@@ -1,11 +1,13 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { classicReducers } from '../redux/reducers';
 import { locationReducer } from './locationSlice.ts';
+import { plansReducer } from './plansSlice.ts';
 
 /** The reducers written before Redux Toolkit and the slices, side by side. */
 const rootReducer = combineReducers({
   ...classicReducers,
   location: locationReducer,
+  plans: plansReducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

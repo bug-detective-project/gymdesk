@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { MemoryRouter, useLocation } from 'react-router';
@@ -32,6 +32,6 @@ export async function renderApp(path = '/', options = {}) {
       </MemoryRouter>
     </Provider>,
   );
-  await screen.findByRole('option', { name: 'Denver LoDo' });
+  await within(await screen.findByRole('combobox', { name: 'Location' })).findByRole('option', { name: 'Denver LoDo' });
   return { ...view, store, api, user: userEvent.setup() };
 }

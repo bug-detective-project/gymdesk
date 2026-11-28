@@ -1,9 +1,11 @@
 import { get } from '../../api/api';
+import { loadPlans } from '../../store/plansSlice';
 import { MEMBERS_FAILED, MEMBERS_LOADED, MEMBERS_REQUESTED, MEMBER_CHANGED } from '../constants/memberTypes';
 
 export function fetchMembers(sort, dir) {
   return function (dispatch) {
     dispatch({ type: MEMBERS_REQUESTED });
+    dispatch(loadPlans());
     return get('/api/members?sort=' + (sort || 'name') + '&dir=' + (dir || 'asc'))
       .then(function (answer) {
         dispatch({ type: MEMBERS_LOADED, members: answer.members, sort: sort || 'name' });

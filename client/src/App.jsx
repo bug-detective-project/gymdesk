@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Route, Routes, useLocation } from 'react-router';
+import { Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router';
 import Sidebar from './components/Sidebar';
 import TopBar from './components/TopBar';
+import BillingPage from './pages/Billing/BillingPage';
+import AddMember from './pages/Members/AddMember';
+import PlansPage from './pages/Plans/PlansPage';
 
 function Soon(props) {
   return (
@@ -9,6 +12,18 @@ function Soon(props) {
       <h1>{props.title}</h1>
     </div>
   );
+}
+
+// The screens written as classes get what the router knows through these.
+function AddMemberRoute() {
+  const navigate = useNavigate();
+  return <AddMember navigate={navigate} />;
+}
+
+function BillingRoute() {
+  const [params] = useSearchParams();
+  const pay = Number(params.get('pay'));
+  return <BillingPage payFor={Number.isInteger(pay) && pay > 0 ? pay : null} />;
 }
 
 function App() {
@@ -57,10 +72,10 @@ function App() {
           <Routes>
             <Route path="/" element={<Soon title="Check-in" />} />
             <Route path="/members" element={<Soon title="Members" />} />
-            <Route path="/members/new" element={<Soon title="Add member" />} />
+            <Route path="/members/new" element={<AddMemberRoute />} />
             <Route path="/members/:id" element={<Soon title="Member" />} />
-            <Route path="/plans" element={<Soon title="Plans" />} />
-            <Route path="/billing" element={<Soon title="Billing" />} />
+            <Route path="/plans" element={<PlansPage />} />
+            <Route path="/billing" element={<BillingRoute />} />
             <Route path="/reports" element={<Soon title="Attendance" />} />
             <Route path="*" element={<Soon title="Not found" />} />
           </Routes>
