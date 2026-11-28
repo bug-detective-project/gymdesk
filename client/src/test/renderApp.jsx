@@ -1,12 +1,37 @@
-import { render } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Provider } from 'react-redux';
+import { MemoryRouter, useLocation } from 'react-router';
 import App from '../App';
+import { createAppStore } from '../store';
+import { LOCATIONS, TODAY, mockApi } from './mockApi';
 
-/** The whole app at a path, as the browser would show it. */
-export function renderApp(path = '/') {
-  return render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
+/** Shows where the app is, so a test can tell a navigation happened. */
+function Location() {
+  const location = useLocation();
+  return <span data-testid="location">{`${location.pathname}${location.search}`}</span>;
+}
+
+/**
+ * Renders the whole app at an address, over a mocked API, and waits for the top bar to know the
+ * locations. `routes` adds routes of the API to the two every screen uses; `location` is the gym
+ * the desk has chosen.
+ */
+export async function renderApp(path = '/', options = {}) {
+  const api = mockApi({
+    'GET /api/today': { today: TODAY, timeZone: 'America/Denver' },
+    'GET /api/locations': { locations: LOCATIONS },
+    ...options.routes,
+  });
+  const store = createAppStore(options.location === undefined ? {} : { location: { id: options.location } });
+  const view = render(
+    <Provider store={store}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+        <Location />
+      </MemoryRouter>
+    </Provider>,
   );
+  await screen.findByRole('option', { name: 'Denver LoDo' });
+  return { ...view, store, api, user: userEvent.setup() };
 }
