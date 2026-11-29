@@ -1,0 +1,848 @@
+/* GymDesk: the pieces the screens are made of (cards, buttons, badges, fields, tables, dialogs). */
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 13px;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.right {
+  text-align: right;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.head p {
+  color: var(--muted);
+  margin-top: 2px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.card {
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.card > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.card .body {
+  padding: 18px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--raised);
+  padding: 8px 14px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  min-height: 40px;
+  white-space: nowrap;
+}
+.btn:hover {
+  background: var(--sunken);
+}
+.btn.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+.btn.primary:hover {
+  background: var(--brand-strong);
+}
+.btn.danger {
+  color: var(--danger);
+  border-color: #e3b5b1;
+}
+.btn.danger.solid {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+.btn.ghost {
+  border-color: transparent;
+  background: none;
+}
+.btn.sm {
+  min-height: 34px;
+  padding: 5px 10px;
+  font-size: 13px;
+}
+.btn.big {
+  min-height: 52px;
+  padding: 12px 20px;
+  font-size: 16px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--sunken);
+  color: var(--ink);
+}
+.badge.ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.badge.warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.badge.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.badge.info {
+  background: var(--info-soft);
+  color: var(--info);
+}
+.badge.brand {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 13px;
+  flex: none;
+}
+.avatar.lg {
+  width: 72px;
+  height: 72px;
+  font-size: 24px;
+}
+.avatar.xl {
+  width: 112px;
+  height: 112px;
+  font-size: 38px;
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.person b {
+  display: block;
+  font-weight: 600;
+}
+.person span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.person a {
+  text-decoration: none;
+}
+.person a:hover b {
+  text-decoration: underline;
+}
+
+/* A field keeps to the top of its row, so a neighbor with an error message does not push its input down. */
+.field {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+}
+.field label,
+.field .label {
+  font-weight: 600;
+  font-size: 13px;
+}
+.field .hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+.field .error {
+  color: var(--danger);
+  font-size: 13px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.input,
+.field input,
+.field select,
+.field textarea {
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  padding: 9px 11px;
+  background: var(--raised);
+  min-height: 40px;
+  width: 100%;
+}
+.field input,
+.field select,
+input.input {
+  height: 42px;
+}
+.field input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--brand) 55%, white);
+  outline-offset: 2px;
+}
+.form {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.form .wide {
+  grid-column: 1 / -1;
+}
+/* A select that reads as a button: the location of the top bar, the plan filter of the members. */
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--raised);
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-weight: 600;
+}
+
+.pick select {
+  border: 0;
+  background: none;
+  font-weight: 600;
+  padding: 0 2px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+/* The headers of the table sort it; the cards of a narrow screen have this list instead. */
+.toolbar .sortpick {
+  display: none;
+}
+.search {
+  position: relative;
+  flex: 1 1 240px;
+}
+.search .icon {
+  position: absolute;
+  left: 11px;
+  top: 11px;
+  color: var(--muted);
+}
+.search input {
+  padding-left: 36px;
+}
+.seg {
+  display: inline-flex;
+  background: var(--sunken);
+  padding: 3px;
+  border-radius: 10px;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+.seg button,
+.seg a {
+  border: 0;
+  background: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--muted);
+}
+.seg [aria-pressed='true'],
+.seg [aria-current='true'] {
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th {
+  text-align: left;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+th button {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+th .icon {
+  width: 14px;
+  height: 14px;
+}
+td {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+tr:last-child td {
+  border-bottom: 0;
+}
+tbody tr:hover {
+  background: color-mix(in srgb, var(--brand-soft) 45%, transparent);
+}
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+.tiles {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.tile {
+  padding: 16px 18px;
+}
+.tile .k {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tile .v {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-top: 4px;
+}
+.tile .d {
+  font-size: 13px;
+  color: var(--muted);
+}
+.tile.pop {
+  background: var(--pop-bg);
+  color: var(--pop-ink);
+  border-color: transparent;
+}
+.tile.pop .k,
+.tile.pop .d {
+  color: var(--pop-ink);
+  opacity: 0.8;
+}
+.meter {
+  height: 8px;
+  border-radius: 99px;
+  background: rgb(0 0 0 / 12%);
+  overflow: hidden;
+  margin-top: 10px;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  background: currentColor;
+  border-radius: 99px;
+}
+.cols {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: start;
+}
+.stack {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+.kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 18px;
+}
+.kv dt {
+  color: var(--muted);
+}
+.kv dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.list li:last-child {
+  border-bottom: 0;
+}
+.note {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--info-soft);
+  color: var(--info);
+  font-size: 14px;
+}
+.note.warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.note.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* Check-in */
+.scan {
+  display: flex;
+  gap: 10px;
+}
+.scan .search input {
+  min-height: 56px;
+  font-size: 18px;
+  padding-left: 44px;
+}
+.scan .search .icon {
+  top: 17px;
+  left: 14px;
+  width: 22px;
+  height: 22px;
+}
+.result {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 22px;
+  padding: 24px;
+  align-items: center;
+  border-radius: var(--radius);
+  border: 2px solid var(--ok);
+  background: var(--ok-soft);
+}
+.result.denied {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+.result .verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ok);
+}
+.result.denied .verdict {
+  color: var(--danger);
+}
+.result .verdict .icon {
+  width: 22px;
+  height: 22px;
+}
+.result h2 {
+  font-size: 28px;
+  margin: 4px 0 2px;
+}
+.result .why {
+  font-size: 17px;
+  font-weight: 600;
+}
+.result .avatar {
+  background: var(--raised);
+}
+.result .actions {
+  margin-top: 14px;
+}
+
+/* Plans */
+.plans {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.plan {
+  padding: 18px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.plan .price {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.plan .price small {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.plan .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.plan.off {
+  opacity: 0.72;
+  background: var(--sunken);
+}
+
+/* Reports */
+tr.current td {
+  background: var(--brand-soft);
+}
+
+.bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 12px;
+  align-items: end;
+  height: 220px;
+  padding: 18px 18px 0;
+}
+.bars div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+}
+/* The tallest bar fills the column but for the room of its number above it. */
+.bars i {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: calc((100% - 24px) * var(--share));
+  max-width: 64px;
+  background: var(--brand);
+  border-radius: 8px 8px 0 0;
+}
+.bars .today i {
+  background: var(--accent);
+}
+.bars b {
+  font-size: 13px;
+}
+.barlabels {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 12px;
+  padding: 8px 18px 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.hours {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 3px;
+  padding: 18px;
+}
+.hours i {
+  display: block;
+  height: 34px;
+  border-radius: 5px;
+  background: var(--brand);
+}
+.hours span {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Dialogs */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgb(20 12 26 / 55%);
+  overflow: auto;
+}
+.dialog {
+  border-radius: 14px;
+  width: min(520px, 100%);
+  background: var(--raised);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 30%);
+  color: var(--ink);
+  overflow: hidden;
+}
+.dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.dialog .body {
+  padding: 20px;
+  display: grid;
+  gap: 14px;
+}
+.dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  flex-wrap: wrap;
+}
+
+/* Below 1024px the side columns stack and tables become cards; below 768px everything is one column. */
+@media (max-width: 1023px) {
+  .cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .plans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* A table becomes a list of cards: each row is a card and each cell names its column. */
+  .toolbar .sortpick {
+    display: inline-flex;
+  }
+  table.rows thead {
+    display: none;
+  }
+  table.rows,
+  table.rows tbody,
+  table.rows tr,
+  table.rows td {
+    display: block;
+    width: 100%;
+  }
+  table.rows tr {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  table.rows tr:last-child {
+    border-bottom: 0;
+  }
+  table.rows td {
+    border: 0;
+    padding: 3px 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    text-align: right;
+  }
+  table.rows td[data-l]::before {
+    content: attr(data-l);
+    color: var(--muted);
+    font-size: 13px;
+    text-align: left;
+  }
+  table.rows td.main {
+    display: block;
+    text-align: left;
+    padding-bottom: 6px;
+  }
+}
+@media (max-width: 767px) {
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plans {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .result {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+    gap: 14px;
+  }
+  .result h2 {
+    font-size: 23px;
+  }
+  .result .avatar.xl {
+    width: 72px;
+    height: 72px;
+    font-size: 24px;
+  }
+  .scan {
+    flex-direction: column;
+  }
+
+  .scan .search {
+    flex: none;
+  }
+  .bars {
+    gap: 6px;
+    padding: 14px 12px 0;
+    height: 180px;
+  }
+  .barlabels {
+    gap: 6px;
+    padding: 8px 12px 14px;
+    font-size: 12px;
+  }
+  .hours {
+    grid-template-columns: repeat(8, 1fr);
+    padding: 14px;
+  }
+  .card > header,
+  .list li,
+  .pager {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .card .body {
+    padding: 14px;
+  }
+  .head .actions,
+  .head .actions .btn {
+    width: 100%;
+  }
+}
+@media (max-width: 420px) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tile .v {
+    font-size: 24px;
+  }
+}
+
+/*
+ * A long name, e-mail or description wraps inside its place instead of widening the screen. A grid
+ * or flex child is as wide as its longest word unless it is told it may shrink.
+ */
+.stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cols > *,
+.head > div,
+.result > div,
+.person,
+.person > span,
+.person > div,
+.scan .search,
+.kv dd,
+.list li > span,
+td {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+.why,
+.plan p {
+  overflow-wrap: anywhere;
+}
+
+/* A badge stays on one line; a text too long for its place is cut with an ellipsis. */
+.badge {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card > header > *,
+.plan .row > * {
+  min-width: 0;
+}
+
+/* In a table shown as cards, the name of the column keeps its width and the value wraps. */
+table.rows td[data-l]::before {
+  flex: none;
+}
+
+/* The right side of a list row (a badge and a time) keeps its width; the left side gives way. */
+.list li > .right {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* A select is as wide as its longest option unless it is told to fit. */
+.pick,
+.pick select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pick select {
+  text-overflow: ellipsis;
+}
