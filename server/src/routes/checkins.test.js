@@ -150,6 +150,9 @@ describe('the turnstile', () => {
     const { status, body } = await api.get(`/api/checkins/now?locationId=${DENVER}`);
     expect(status).toBe(200);
     expect(body).toMatchObject({ present: 12, capacity: 120, checkinsToday: 18, deniedToday: 2 });
+    // The hour of today with the most check-ins, and how many it had.
+    expect(body.busiestHour).toEqual({ hour: expect.any(Number), checkins: expect.any(Number) });
+    expect(body.busiestHour.checkins).toBeGreaterThan(0);
     expect(body.latest).toHaveLength(8);
     expect(body.latest[0]).toEqual({ id: expect.any(String), name: expect.any(String), plan: expect.any(String), kind: expect.stringMatching(/^(in|out|denied)$/), at: expect.any(String) });
     expect(body.latest.map((item) => item.at)).toEqual([...body.latest.map((item) => item.at)].sort().reverse());

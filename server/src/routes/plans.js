@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { NotFoundError, UnprocessableError } from '../errors.js';
+import { idOf } from '../ids.js';
 import { normalizeKind } from '../services/kinds.js';
 import { findPlan, hasMembers, listPlans, savePlan, setArchived, toPlan } from '../services/plans.js';
 import { check, planConstraints } from '../validators.js';
@@ -44,7 +45,7 @@ router.put('/plans/:id', function (req, res, next) {
   if (fields) {
     return next(new UnprocessableError(fields));
   }
-  findPlan(Number(req.params.id))
+  findPlan(idOf(req.params.id))
     .then(function (found) {
       if (!found) {
         throw new NotFoundError('There is no plan with this number');
@@ -64,7 +65,7 @@ router.put('/plans/:id', function (req, res, next) {
 
 function archive(archived) {
   return function (req, res, next) {
-    findPlan(Number(req.params.id))
+    findPlan(idOf(req.params.id))
       .then(function (found) {
         if (!found) {
           throw new NotFoundError('There is no plan with this number');

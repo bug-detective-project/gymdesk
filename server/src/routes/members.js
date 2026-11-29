@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { today } from '../clock.js';
 import { query, withTransaction } from '../db/pool.js';
 import { BadRequestError, ConflictError, NotFoundError, UnprocessableError } from '../errors.js';
+import { idOf } from '../ids.js';
 import { refFor } from '../services/billing.js';
 import {
   MEMBER_SELECT,
@@ -18,7 +19,7 @@ import {
 } from '../services/members.js';
 import { findPlan } from '../services/plans.js';
 import { firstPayment } from '../services/pricing.js';
-import { check, contactConstraints, freezeConstraints, memberConstraints } from '../validators.js';
+import { check, contactConstraints, freezeConstraints, memberConstraints, planChangeConstraints } from '../validators.js';
 
 const router = Router();
 
@@ -34,7 +35,7 @@ const ORDER_BY = {
 router.get('/members', function (req, res, next) {
   const sort = req.query.sort || 'name';
   const dir = req.query.dir === 'desc' ? 'DESC' : 'ASC';
-  if (!ORDER_BY[sort]) {
+  if (!Object.prototype.hasOwnProperty.call(ORDER_BY, sort)) {
     return next(new BadRequestError('Unknown sort: use name or last_visit'));
   }
   // the database sorts the names
@@ -52,7 +53,7 @@ router.get('/members', function (req, res, next) {
 
 // The plan a form names, as long as the gym still sells it.
 function planOnSale(planId) {
-  return findPlan(Number(planId)).then(function (plan) {
+  return findPlan(idOf(planId)).then(function (plan) {
     if (!plan || plan.archived_at) {
       throw new UnprocessableError({ planId: 'This plan is no longer sold' });
     }
@@ -187,6 +188,10 @@ router.get('/members/:id/plan-quote', function (req, res, next) {
 
 router.post('/members/:id/plan', function (req, res, next) {
   const body = req.body || {};
+  const fields = check(body, planChangeConstraints);
+  if (fields) {
+    return next(new UnprocessableError(fields));
+  }
   changePlanOf(req.params.id, body.planId, body.method || 'card', today())
     .then(function (result) {
       res.json(result);
@@ -208,7 +213,7 @@ router.post('/members/:id/freeze', function (req, res, next) {
 });
 
 router.post('/members/:id/cancel', function (req, res, next) {
-  cancelMembership(req.params.id, today())
+  cancelMembership(req.params.id, today(), req.body && req.body.reason)
     .then(function (member) {
       res.json({ member: member });
     })

@@ -8,6 +8,7 @@ import { renewal } from './pricing.js';
 
 const LOOKUP_LIMIT = 5;
 const LATEST_LIMIT = 8;
+const HOUR = new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: TIME_ZONE });
 
 /** Text without case, accents and punctuation: "O'Brien" and "obrien" fold to the same thing. */
 function fold(text) {
@@ -108,7 +109,7 @@ export async function checkIn(memberId, locationId, today) {
 /** Records that the member of a visit left. */
 export async function checkOut(visitId) {
   const knex = getKnex();
-  const found = Number.isInteger(visitId) ? await knex('visits').where({ id: visitId }).first() : undefined;
+  const found = visitId === undefined ? undefined : await knex('visits').where({ id: visitId }).first();
   if (!found) {
     throw new NotFoundError('There is no visit with this number');
   }
@@ -146,7 +147,15 @@ export async function nowAt(locationId, today) {
     ...visits.filter((visit) => visit.checked_out_at).map((visit) => event('out', visit, visit.checked_out_at)),
     ...denied.map((row) => event('denied', row, row.at)),
   ];
+  // The hour of the gyms' clock with the most check-ins so far today.
+  const perHour = new Map();
+  for (const visit of visits) {
+    const hour = Number(HOUR.format(visit.checked_in_at));
+    perHour.set(hour, (perHour.get(hour) ?? 0) + 1);
+  }
+  const [busiest] = [...perHour].sort((a, b) => b[1] - a[1] || a[0] - b[0]);
   return {
+    busiestHour: busiest ? { hour: busiest[0], checkins: busiest[1] } : null,
     present: visits.filter((visit) => !visit.checked_out_at).length,
     capacity: location.capacity,
     checkinsToday: visits.length,

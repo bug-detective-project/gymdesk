@@ -236,15 +236,22 @@ router.post('/payments', function (req, res, next) {
       const values = [row.id, plan.id, ref, next.due || paidOn, paidOn, body.method, next.dueCents];
       if (USE_NEW_BILLING) {
         return withTransaction(function (run) {
-          const update
-            = plan.kind === 'pack'
-              ? run('UPDATE members SET visits_left = COALESCE(visits_left, 0) + $2, pack_expires_on = $3 WHERE id = $1', [
-                  row.id,
-                  plan.visits,
-                  plan.valid_months ? addMonths(day, plan.valid_months) : day,
-                ])
-              : run('UPDATE members SET paid_through = $2 WHERE id = $1', [row.id, extend(row.paid_through, plan.kind)]);
-          return update.then(function () {
+          // A due is paid only while the last paid day is still the one this payment was quoted on:
+          // two desks taking the same payment at once leave one payment, not two.
+          let update;
+          if (plan.kind === 'pack') {
+            update = run('UPDATE members SET visits_left = COALESCE(visits_left, 0) + $2, pack_expires_on = $3 WHERE id = $1', [
+              row.id,
+              plan.visits,
+              plan.valid_months ? addMonths(paidOn, plan.valid_months) : paidOn,
+            ]);
+          } else {
+            update = run('UPDATE members SET paid_through = $2 WHERE id = $1 AND paid_through = $3', [row.id, extend(row.paid_through, plan.kind), row.paid_through]);
+          }
+          return update.then(function (updated) {
+            if (updated.rowCount === 0) {
+              throw new ConflictError(fullName(row) + ' already paid what was due on ' + next.due);
+            }
             return run(insert, values);
           });
         });

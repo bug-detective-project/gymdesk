@@ -28,7 +28,9 @@ validate.validators.day = function (value, options) {
   if (value === null || value === undefined || value === '') {
     return undefined;
   }
-  const valid = typeof value === 'string' && DAY.test(value) && !Number.isNaN(Date.parse(value + 'T00:00:00Z'));
+  // February 30 is read by Date as March 2: a real day comes back as it went in.
+  const date = typeof value === 'string' && DAY.test(value) ? new Date(value + 'T00:00:00Z') : null;
+  const valid = date !== null && !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
   return valid ? undefined : options.message;
 };
 
@@ -53,8 +55,13 @@ const NAME = {
   },
 };
 
+const METHOD = {
+  inclusion: { within: ['card', 'cash', 'transfer'], message: '^Choose card, cash or bank transfer' },
+};
+
 export const memberConstraints = {
   ...NAME,
+  method: METHOD,
   homeLocationId: {
     presence: { message: '^Choose the home location' },
     numericality: { onlyInteger: true, message: '^Choose the home location' },
@@ -96,6 +103,15 @@ export const planConstraints = {
   },
 };
 
+// What a change of plan sends.
+export const planChangeConstraints = {
+  planId: {
+    presence: { message: '^Choose a plan' },
+    numericality: { onlyInteger: true, message: '^Choose a plan' },
+  },
+  method: METHOD,
+};
+
 export const paymentConstraints = {
   memberId: {
     presence: { message: '^Choose the member' },
@@ -127,11 +143,22 @@ export const freezeConstraints = {
 // Checks a body against its constraints. Gives null when it is fine, or one message for each
 // field that is not: { lastName: 'Enter the last name' }.
 export function check(body, constraints) {
-  const errors = validate(body || {}, constraints);
+  const values = body || {};
+  const fields = {};
+  // A list or an object where a text or a number belongs is refused before the library sees it.
+  Object.keys(constraints).forEach(function (name) {
+    if (values[name] !== null && typeof values[name] === 'object') {
+      const presence = constraints[name].presence;
+      fields[name] = presence && presence.message ? presence.message.replace(/^\^/, '') : 'This is not a valid value';
+    }
+  });
+  if (Object.keys(fields).length > 0) {
+    return fields;
+  }
+  const errors = validate(values, constraints);
   if (!errors) {
     return null;
   }
-  const fields = {};
   Object.keys(errors).forEach(function (name) {
     fields[name] = errors[name][0];
   });

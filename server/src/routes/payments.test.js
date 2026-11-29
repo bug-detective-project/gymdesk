@@ -127,6 +127,13 @@ describe('billing', () => {
     expect((await api.post('/api/payments', { memberId: grace.id, method: 'card', paidOn: '2026-12-03' })).body.member).toMatchObject({ visitsLeft: 14 });
   });
 
+  it('a pack is valid from the day it was paid, not from the day it was typed in', async () => {
+    const luis = await api.member('Luis', 'Herrera');
+    const { body } = await api.post('/api/payments', { memberId: luis.id, method: 'cash', paidOn: '2026-12-01' });
+    expect(body.payment).toMatchObject({ paidOn: '2026-12-01', dueOn: '2026-12-01' });
+    expect(body.member).toMatchObject({ packExpiresOn: '2027-06-01' });
+  });
+
   it('exports the dues as CSV with a header row', async () => {
     const answer = await api.get('/api/billing/export.csv?locationId=1&status=overdue');
     expect(answer.status).toBe(200);

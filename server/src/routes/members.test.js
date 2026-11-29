@@ -155,6 +155,37 @@ describe('the members', () => {
     expect(blank.status).toBe(422);
   });
 
+  it('answers what it cannot read with 400, 404 or 422, never 500', async () => {
+    expect((await api.get('/api/members?sort=constructor')).status).toBe(400);
+    expect((await api.get('/api/members/99999999999')).status).toBe(404);
+    expect((await api.get('/api/members/abc')).status).toBe(404);
+    const date = await api.post('/api/members', { ...jordan, birthday: '2027-02-30' });
+    expect(date.status).toBe(422);
+    expect(date.body.fields).toEqual({ birthday: 'Enter the birthday as a date' });
+    const list = await api.post('/api/members', { ...jordan, firstName: ['Jordan'] });
+    expect(list.status).toBe(422);
+    expect(list.body.fields).toEqual({ firstName: 'Enter the first name' });
+    expect(api.log).toEqual([]);
+  });
+
+  it('refuses a way of paying the desk does not take', async () => {
+    const created = await api.post('/api/members', { ...jordan, method: 'check' });
+    expect(created.status).toBe(422);
+    expect(created.body.fields).toEqual({ method: 'Choose card, cash or bank transfer' });
+    const marcus = await api.member('Marcus', 'Bell');
+    const changed = await api.post(`/api/members/${marcus.id}/plan`, { planId: 2, method: 'check' });
+    expect(changed.status).toBe(422);
+    expect(changed.body.fields).toEqual({ method: 'Choose card, cash or bank transfer' });
+    expect(await api.member('Marcus', 'Bell')).toMatchObject({ plan: { id: 1 } });
+  });
+
+  it('keeps the reason of a cancellation', async () => {
+    const marcus = await api.member('Marcus', 'Bell');
+    const { body } = await api.post(`/api/members/${marcus.id}/cancel`, { reason: 'Price' });
+    expect(body.member.cancelReason).toBe('Price');
+    expect((await api.get(`/api/members/${marcus.id}`)).body.member.cancelReason).toBe('Price');
+  });
+
   it('the three annual quotes agree', async () => {
     const hannah = await api.member('Hannah', 'Kim');
     const chloe = await api.member('Chloé', 'Martin');

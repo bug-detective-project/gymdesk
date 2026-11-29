@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { addDays } from '../clock.js';
+import { idOf } from '../ids.js';
 import { getKnex } from '../db/knex.js';
 import { ConflictError, NotFoundError, UnprocessableError } from '../errors.js';
 import { daysLate, dueOn, freeze, freezeProblem, refFor, statusOf } from './billing.js';
@@ -60,6 +61,7 @@ export function toMemberDetail(row, today) {
     frozenFrom: row.frozen_from,
     frozenUntil: row.frozen_until,
     canceledOn: row.canceled_on,
+    cancelReason: row.cancel_reason,
     emergencyContact: row.emergency_contact,
   };
 }
@@ -69,10 +71,11 @@ export function toPayment(row) {
 }
 
 export async function findMember(id) {
-  if (!Number.isInteger(Number(id))) {
+  const number = idOf(id);
+  if (number === undefined) {
     return undefined;
   }
-  const { rows } = await getKnex().raw(`${MEMBER_SELECT} where m.id = ?`, [Number(id)]);
+  const { rows } = await getKnex().raw(`${MEMBER_SELECT} where m.id = ?`, [number]);
   return rows[0];
 }
 
@@ -131,7 +134,7 @@ export async function loadProfile(id, today) {
 /** What the member would pay today to change to another plan. */
 export async function quoteChange(id, planId, today) {
   const row = await memberOrFail(id);
-  const plan = await findPlan(Number(planId));
+  const plan = await findPlan(idOf(planId));
   if (!plan || plan.archived_at) {
     throw new UnprocessableError({ planId: 'This plan is no longer sold' });
   }
@@ -159,12 +162,13 @@ export async function changePlanOf(id, planId, method, today) {
 }
 
 /** Ends a membership: the access lasts until the last paid day. */
-export async function cancelMembership(id, today) {
+export async function cancelMembership(id, today, reason) {
   const row = await memberOrFail(id);
   if (row.canceled_on) {
     throw new ConflictError('This membership is already canceled');
   }
-  await getKnex()('members').where({ id: row.id }).update({ canceled_on: today, frozen_from: null, frozen_until: null });
+  const why = typeof reason === 'string' && reason.trim() !== '' ? reason.trim().slice(0, 120) : null;
+  await getKnex()('members').where({ id: row.id }).update({ canceled_on: today, cancel_reason: why, frozen_from: null, frozen_until: null });
   return toMemberDetail(await findMember(row.id), today);
 }
 
