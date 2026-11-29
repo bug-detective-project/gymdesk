@@ -24,7 +24,7 @@ describe('the database a ticket asks Gate 2 to start from', () => {
     return { packageDir, supportDir };
   }
 
-  it('is none for a ticket without gate2/prepare.json: the sample shop', async () => {
+  it('is none for a ticket without gate2/prepare.json: the sample chain', async () => {
     const { packageDir, supportDir } = folders();
     expect(await legacyDatabase(packageDir, supportDir)).toBeUndefined();
   });
@@ -40,13 +40,13 @@ describe('the database a ticket asks Gate 2 to start from', () => {
     ['a path instead of a name', '{ "database": "../old-chain" }'],
     ['a name with capitals', '{ "database": "Old-Shop" }'],
     ['something that is not JSON', 'old-chain'],
-  ])('refuses %s, saying what the file must hold, instead of falling back to the sample shop', async (_what, prepare) => {
+  ])('refuses %s, saying what the file must hold, instead of falling back to the sample chain', async (_what, prepare) => {
     const { packageDir, supportDir } = folders(prepare);
     await expect(legacyDatabase(packageDir, supportDir)).rejects.toThrow(/gate2\/prepare\.json must be \{ "database": "<name>" \}/);
   });
 
   it('refuses a name with no SQL file, naming the file it looked for', async () => {
-    const { packageDir, supportDir } = folders('{ "database": "older-shop" }');
-    await expect(legacyDatabase(packageDir, supportDir)).rejects.toThrow('support/older-shop.sql does not exist');
+    const { packageDir, supportDir } = folders('{ "database": "older-chain" }');
+    await expect(legacyDatabase(packageDir, supportDir)).rejects.toThrow('support/older-chain.sql does not exist');
   });
 });

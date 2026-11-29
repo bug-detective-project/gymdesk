@@ -3,10 +3,10 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 /**
- * The SQL file a ticket's Gate 2 starts from instead of the sample shop: its gate2/prepare.json
+ * The SQL file a ticket's Gate 2 starts from instead of the sample chain: its gate2/prepare.json
  * says { "database": "<name>" } and the file is <supportDir>/<name>.sql. Undefined when the ticket
  * has no prepare.json. A prepare.json that names nothing usable is an error, never the sample
- * shop: the ticket asked for other data, and its Gate 2 would be judged on the wrong one.
+ * chain: the ticket asked for other data, and its Gate 2 would be judged on the wrong one.
  */
 export async function legacyDatabase(packageDir: string, supportDir: string): Promise<string | undefined> {
   const file = join(packageDir, 'gate2', 'prepare.json');
