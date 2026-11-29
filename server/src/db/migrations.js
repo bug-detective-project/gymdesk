@@ -42,6 +42,9 @@ export async function resetDatabase(today) {
   await dropEverything();
   await migrate();
   await seedDatabase(today);
+  // The tests reset the chain many times, and inside Bug Detective the database keeps its files in
+  // memory: a checkpoint lets PostgreSQL reuse the log of the last reset instead of piling it up.
+  await getKnex().raw('checkpoint');
 }
 
 /** True once the tables exist: the server creates the sample chain on its first start. */
