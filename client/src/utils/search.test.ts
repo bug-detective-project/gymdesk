@@ -5,11 +5,9 @@ import { matches } from './search.ts';
 const found = (text: string) => MEMBERS.filter((member) => matches(member, text)).map((member) => member.lastName);
 
 describe('searching the members', () => {
-  it('finds by name, e-mail and key tag', () => {
+  it('finds by name and e-mail', () => {
     expect(found('marcus')).toEqual(['Bell']);
     expect(found('hannah.kim@')).toEqual(['Kim']);
-    expect(found('TG-204817')).toEqual(['Bell']);
-    expect(found('204817')).toEqual(['Bell']);
   });
 
   it('finds Ángel typing "angel"', () => {

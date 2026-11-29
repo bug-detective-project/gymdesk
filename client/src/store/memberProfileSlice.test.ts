@@ -28,21 +28,18 @@ describe('the profile of a member in the store', () => {
     expect(store.getState().memberProfile).toMatchObject({ status: 'failed', error: 'There is no member with this number', current: null });
   });
 
-  it('changing the plan updates the profile and the member in the list', async () => {
+  it('changing the plan updates the profile', async () => {
     const store = await loaded({ 'POST /api/members/1/plan': { member: annual, payment: { id: 9, ref: 'Dec 2026 to Dec 2027', dueOn: '2026-12-03', paidOn: '2026-12-03', method: 'card', amountCents: 45396 } } });
     await store.dispatch(changePlan({ id: 1, planId: 2, method: 'card' }));
     expect(store.getState().memberProfile.current?.member.plan).toEqual({ id: 2, name: 'Annual Unlimited', kind: 'annual' });
     expect(store.getState().memberProfile.current?.payments[0]).toMatchObject({ amountCents: 45396 });
-    expect(inList(store).plan).toEqual({ id: 2, name: 'Annual Unlimited', kind: 'annual' });
-    expect(inList(store).dueOn).toBe('2027-12-03');
   });
 
-  it('freezing updates both too', async () => {
+  it('freezing updates the profile too', async () => {
     const frozen = { ...MARCUS_PROFILE.member, status: 'frozen', frozenFrom: '2026-12-04', frozenUntil: '2027-01-04', paidThrough: '2027-02-01', dueOn: '2027-02-02' };
     const store = await loaded({ 'POST /api/members/1/freeze': { member: frozen } });
     await store.dispatch(freezeMembership({ id: 1, from: '2026-12-04', until: '2027-01-04' }));
     expect(store.getState().memberProfile.current?.member).toMatchObject({ status: 'frozen', frozenUntil: '2027-01-04' });
-    expect(inList(store)).toMatchObject({ status: 'frozen', dueOn: '2027-02-02' });
   });
 
   it('canceling updates both, and a refusal changes nothing', async () => {

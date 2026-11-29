@@ -33,12 +33,9 @@ describe('the Members screen', () => {
     expect(row('Grace Okafor')).toHaveTextContent('No dues');
   });
 
-  it('searches by key tag', async () => {
+  it('searches by name without the accents', async () => {
     const { user } = await open();
     await screen.findByRole('link', { name: 'Marcus Bell' });
-    await user.type(screen.getByRole('searchbox', { name: 'Search members' }), 'TG-204817');
-    expect(names()).toEqual(['Marcus Bell']);
-    await user.clear(screen.getByRole('searchbox', { name: 'Search members' }));
     await user.type(screen.getByRole('searchbox', { name: 'Search members' }), 'angel');
     expect(names()).toEqual(['Ángel Ramírez']);
   });

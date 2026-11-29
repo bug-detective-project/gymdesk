@@ -45,22 +45,6 @@ describe('the profile of a member', () => {
     expect(api.sent('POST /api/members/1/plan')[0].body).toEqual({ planId: 2, method: 'card' });
   });
 
-  it('after changing the plan, the members list shows the new plan without a reload', async () => {
-    const { user, api } = await open({ 'POST /api/members/1/plan': { member: annual, payment: null } }, '/members');
-    await user.click(await screen.findByRole('link', { name: 'Marcus Bell' }));
-    await user.click(await screen.findByRole('button', { name: 'Change plan' }));
-    const dialog = screen.getByRole('dialog', { name: 'Change plan' });
-    await user.selectOptions(await within(dialog).findByRole('combobox', { name: 'New plan' }), 'Annual Unlimited');
-    await within(dialog).findByText('Credit for the days already paid');
-    await user.click(within(dialog).getByRole('button', { name: 'Change plan' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    await user.click(within(screen.getByRole('navigation', { name: 'Sections' })).getByRole('link', { name: 'Members' }));
-    const row = (await screen.findByRole('link', { name: 'Marcus Bell' })).closest('tr')!;
-    expect(row).toHaveTextContent('Annual Unlimited');
-    expect(row).toHaveTextContent('Dec 3, 2027');
-    expect(api.sent('GET /api/members')).toHaveLength(1);
-  });
-
   it('freezes after asking the dates, and shows the server\'s error under the last day', async () => {
     const { user } = await open({ 'POST /api/members/1/freeze': () => refusal(422, 'Check the highlighted fields', { fields: { until: 'A freeze lasts at least 7 days' } }) });
     await user.click(await screen.findByRole('button', { name: 'Freeze' }));

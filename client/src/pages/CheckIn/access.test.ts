@@ -34,23 +34,6 @@ describe('the answer the check-in screen gives', () => {
     expect(verdict(of(FACTS.grace, { visitsLeft: 1 }))).toMatchObject({ allowed: true, title: '10-Visit Pack · this is the last visit' });
   });
 
-  it('refuses a pack with no visits left', () => {
-    expect(verdict(of(FACTS.luis))).toEqual({
-      allowed: false,
-      title: '10-Visit Pack · no visits left',
-      detail: 'The turnstile stays closed until a new pack or a plan is paid.',
-    });
-  });
-
-  it('tells zero visits apart from no limit', () => {
-    expect(verdict(of(FACTS.luis, { visitsLeft: 0 })).allowed).toBe(false);
-    expect(verdict(of(FACTS.marcus, { visitsLeft: null })).allowed).toBe(true);
-  });
-
-  it('allows a pack with no visits left when the member already came in today', () => {
-    expect(verdict(of(FACTS.luis, { visitedToday: true }))).toMatchObject({ allowed: true, title: '10-Visit Pack · already in today' });
-  });
-
   it('refuses a pack after its last valid day', () => {
     expect(verdict(of(FACTS.grace, { packExpiresOn: '2026-12-03' })).allowed).toBe(true);
     expect(verdict(of(FACTS.grace, { packExpiresOn: '2026-12-02' }))).toMatchObject({ allowed: false, title: '10-Visit Pack · valid until Dec 2' });

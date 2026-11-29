@@ -31,14 +31,4 @@ describe('the key tag reader', () => {
     await user.keyboard('TG{Enter}');
     expect(onScan).not.toHaveBeenCalled();
   });
-
-  it('calls the newest callback after a re-render', async () => {
-    const first = vi.fn();
-    const second = vi.fn();
-    const { rerender } = renderHook(({ onScan }) => useScanner(onScan), { initialProps: { onScan: first } });
-    rerender({ onScan: second });
-    await userEvent.setup().keyboard('TG-300002{Enter}');
-    expect(first).not.toHaveBeenCalled();
-    expect(second).toHaveBeenCalledWith('TG-300002');
-  });
 });

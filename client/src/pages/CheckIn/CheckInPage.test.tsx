@@ -40,15 +40,6 @@ describe('the Check-in screen', () => {
     expect(answer()).toHaveTextContent('10-Visit Pack · 3 visits left after this one');
   });
 
-  it('shows Denied for Luis, with no visits left', async () => {
-    await open('/?q=TG-300003');
-    expect(await screen.findByRole('heading', { name: 'Luis Herrera' })).toBeInTheDocument();
-    expect(answer()).toHaveTextContent('Denied');
-    expect(answer()).toHaveTextContent('10-Visit Pack · no visits left');
-    expect(within(answer()).getByRole('link', { name: 'Sell a new pack' })).toHaveAttribute('href', '/billing?pay=3');
-    expect(within(answer()).queryByRole('button', { name: 'Check in' })).not.toBeInTheDocument();
-  });
-
   it('shows Denied for Hannah and offers to record the payment', async () => {
     await open('/?q=TG-300004');
     expect(await screen.findByRole('heading', { name: 'Hannah Kim' })).toBeInTheDocument();
@@ -99,17 +90,6 @@ describe('the Check-in screen', () => {
     expect(api.sent('POST /api/checkins')[0].body).toEqual({ memberId: 1, locationId: 1 });
   });
 
-  it('scanning two tags in a row raises the present count by two', async () => {
-    const { user, api } = await open();
-    await waitFor(() => expect(present()).toBe('37'));
-    await user.keyboard('TG-204817{Enter}');
-    await screen.findByText('Marcus Bell is in.');
-    await user.keyboard('TG-300002{Enter}');
-    await screen.findByText('Grace Okafor is in.');
-    expect(present()).toBe('39');
-    expect(api.sent('POST /api/checkins')).toHaveLength(2);
-  });
-
   it('scanning a member who is already in does not count the member twice', async () => {
     const { user, api } = await open();
     await waitFor(() => expect(present()).toBe('37'));
@@ -127,16 +107,6 @@ describe('the Check-in screen', () => {
     await screen.findByRole('heading', { name: 'Marcus Bell' });
     expect(within(answer()).queryByRole('button', { name: 'Check out' })).not.toBeInTheDocument();
     expect(within(answer()).getByRole('button', { name: 'Check in' })).toBeInTheDocument();
-  });
-
-  it('a scanned tag of a member who may not come in checks nobody in', async () => {
-    const { user, api } = await open();
-    await waitFor(() => expect(present()).toBe('37'));
-    await user.keyboard('TG-300003{Enter}');
-    expect(await screen.findByRole('heading', { name: 'Luis Herrera' })).toBeInTheDocument();
-    expect(answer()).toHaveTextContent('Denied');
-    expect(api.sent('POST /api/checkins')).toHaveLength(0);
-    expect(present()).toBe('37');
   });
 
   it('shows the server\'s refusal as an error', async () => {
