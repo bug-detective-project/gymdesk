@@ -1,0 +1,90 @@
+diff --git a/client/src/pages/CheckIn/access.ts b/client/src/pages/CheckIn/access.ts
+index 90cd6cc..c0191bf 100644
+--- a/client/src/pages/CheckIn/access.ts
++++ b/client/src/pages/CheckIn/access.ts
+@@ -53,6 +53,5 @@ export function verdictFor(facts: Facts, today: string): Verdict {
+   if (facts.frozenFrom !== null && facts.frozenUntil !== null && facts.frozenFrom <= today && today <= facts.frozenUntil) {
+     return denied(`Membership frozen until ${shortDay(facts.frozenUntil)}`, 'The turnstile stays closed until the freeze ends.');
+   }
+-  // Members with visits to count are on a pack; the others have unlimited visits.
+-  return facts.visitsLeft ? packVerdict(facts, today) : duesVerdict(facts, today);
++  return facts.plan.kind === 'pack' ? packVerdict(facts, today) : duesVerdict(facts, today);
+ }
+diff --git a/client/src/pages/CheckIn/accessZeroVisits.test.ts b/client/src/pages/CheckIn/accessZeroVisits.test.ts
+new file mode 100644
+index 0000000..33f86fc
+--- /dev/null
++++ b/client/src/pages/CheckIn/accessZeroVisits.test.ts
+@@ -0,0 +1,51 @@
++import { screen, waitFor, within } from '@testing-library/react';
++import { describe, expect, it } from 'vitest';
++import { FACTS, NOW } from '../../test/mockApi.ts';
++import type { MockRequest } from '../../test/mockApi.ts';
++import { renderApp } from '../../test/renderApp';
++import { verdictFor } from './access.ts';
++import type { Facts } from './types.ts';
++
++const TODAY = '2026-12-03';
++const of = (base: unknown, changes: Partial<Facts> = {}) => ({ ...(base as Facts), ...changes });
++
++describe('a pack with no visits left at the turnstile', () => {
++  it('is refused, and zero is not the same as no limit', () => {
++    expect(verdictFor(of(FACTS.luis), TODAY)).toEqual({
++      allowed: false,
++      title: '10-Visit Pack · no visits left',
++      detail: 'The turnstile stays closed until a new pack or a plan is paid.',
++    });
++    expect(verdictFor(of(FACTS.luis, { visitsLeft: 0 }), TODAY).allowed).toBe(false);
++    expect(verdictFor(of(FACTS.marcus, { visitsLeft: null }), TODAY).allowed).toBe(true);
++  });
++
++  it('lets the member back in on the day the last visit was used', () => {
++    expect(verdictFor(of(FACTS.luis, { visitedToday: true }), TODAY)).toMatchObject({ allowed: true, title: '10-Visit Pack · already in today' });
++  });
++
++  const lookup = (request: MockRequest) => {
++    const q = (request.query.get('q') ?? '').toLowerCase();
++    return { members: Object.values(FACTS).filter((member) => member.keyTag.toLowerCase() === q) };
++  };
++  const open = (path = '/') => renderApp(path, { location: 1, routes: { 'GET /api/checkins/lookup': lookup, 'GET /api/checkins/now': NOW, 'POST /api/checkins': { visit: null } } });
++  const answer = () => screen.getByRole('region', { name: 'Answer' });
++
++  it('the screen shows Denied for Luis and offers a new pack, not the check-in', async () => {
++    await open('/?q=TG-300003');
++    expect(await screen.findByRole('heading', { name: 'Luis Herrera' })).toBeInTheDocument();
++    expect(answer()).toHaveTextContent('Denied');
++    expect(answer()).toHaveTextContent('10-Visit Pack · no visits left');
++    expect(within(answer()).getByRole('link', { name: 'Sell a new pack' })).toHaveAttribute('href', '/billing?pay=3');
++    expect(within(answer()).queryByRole('button', { name: 'Check in' })).not.toBeInTheDocument();
++  });
++
++  it('a tag read at the turnstile for Luis checks nobody in', async () => {
++    const { user, api } = await open();
++    await waitFor(() => expect(within(screen.getByRole('region', { name: 'In the gym now' })).getByTestId('present').textContent).toBe('37'));
++    await user.keyboard('TG-300003{Enter}');
++    expect(await screen.findByRole('heading', { name: 'Luis Herrera' })).toBeInTheDocument();
++    expect(answer()).toHaveTextContent('Denied');
++    expect(api.sent('POST /api/checkins')).toHaveLength(0);
++  });
++});
+diff --git a/client/src/pages/CheckIn/types.ts b/client/src/pages/CheckIn/types.ts
+index fbf1b04..80b1c4c 100644
+--- a/client/src/pages/CheckIn/types.ts
++++ b/client/src/pages/CheckIn/types.ts
+@@ -1,5 +1,3 @@
+-import type { Member } from '../../types.ts';
+-
+ /** What the server tells the check-in screen about a member. */
+ export interface Facts {
+   id: number;
+@@ -13,8 +11,8 @@ export interface Facts {
+   paidThrough: string | null;
+   dueOn: string | null;
+   dueCents: number | null;
+-  /** The visits left, as the members list has them. */
+-  visitsLeft?: Member['visitsLeft'];
++  /** The visits left in a pack. Null is a plan with no limit, which is not the same as zero. */
++  visitsLeft: number | null;
+   packExpiresOn: string | null;
+   frozenFrom: string | null;
+   frozenUntil: string | null;

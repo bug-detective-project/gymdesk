@@ -46,6 +46,10 @@
       "front-1": {
         "subject": "Novo ticket: GD-101",
         "body": "A Nadia não consegue achar alunos pela etiqueta na tela Members, mesmo com a caixa de busca oferecendo isso. A Carmen lembra de ter sido consertado em julho.\n\nDescubra por que um conserto que existe nunca chegou à recepção."
+      },
+      "front-2": {
+        "subject": "Novo ticket: GD-102",
+        "body": "A Nadia viu uma resposta verde para a etiqueta do Luis Herrera hoje de manhã, e depois o check-in falhou: o pacote dele está vazio. O servidor estava certo; a tela, não.\n\nDescubra por que a tela disse sim."
       }
     },
     "completion": {

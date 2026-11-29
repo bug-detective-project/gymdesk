@@ -1,0 +1,7 @@
+{
+  "hints": [
+    "A resposta verde ou vermelha é calculada na tela, não no servidor. Ache onde a tela de check-in transforma os dados do aluno numa resposta, e siga o que acontece com o Luis, cujo `visitsLeft` é `0`.",
+    "O `verdictFor` em `client/src/pages/CheckIn/access.ts` escolhe entre as regras de pacote e as de mensalidade com `facts.visitsLeft ? ... : ...`. Em JavaScript `0` é falso, como `null`, então um pacote sem nada cai no ramo feito para planos sem limite. Veja também como `visitsLeft` está tipado em `client/src/pages/CheckIn/types.ts`: por que o TypeScript deixou isso passar?",
+    "Escolha as regras pelo que o plano é: `facts.plan.kind === 'pack' ? packVerdict(facts, today) : duesVerdict(facts, today)`. O `packVerdict` já deixa entrar quem veio hoje e barra zero visitas. Depois dê ao `visitsLeft` um tipo de verdade, `number | null` (nulo é sem limite, zero é nenhuma), no lugar do `any` frouxo que ele herda de `types.ts`."
+  ]
+}

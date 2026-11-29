@@ -1,0 +1,7 @@
+{
+  "hints": [
+    "The green or red answer is worked out on the screen, not on the server. Find where the check-in screen turns the member's facts into a verdict, and follow what happens to Luis, whose `visitsLeft` is `0`.",
+    "`verdictFor` in `client/src/pages/CheckIn/access.ts` decides between the pack rules and the dues rules with `facts.visitsLeft ? ... : ...`. In JavaScript `0` is falsy, like `null`, so a pack with nothing left takes the branch meant for unlimited plans. Look also at how `visitsLeft` is typed in `client/src/pages/CheckIn/types.ts`: why does TypeScript let this through?",
+    "Choose the rules by what the plan is: `facts.plan.kind === 'pack' ? packVerdict(facts, today) : duesVerdict(facts, today)`. `packVerdict` already lets in a member who came in today and refuses zero visits. Then give `visitsLeft` a real type, `number | null` (null is no limit, zero is none), instead of the loose `any` it borrows from `types.ts`."
+  ]
+}
