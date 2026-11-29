@@ -1,0 +1,105 @@
+diff --git a/server/src/migrations/20261120120000_plan_kinds.js b/server/src/migrations/20261120120000_plan_kinds.js
+deleted file mode 100644
+index 8c03ddb..0000000
+--- a/server/src/migrations/20261120120000_plan_kinds.js
++++ /dev/null
+@@ -1,14 +0,0 @@
+-/**
+- * A plan is monthly, annual or a pack of visits, written one way only. Older rows were typed by
+- * hand ("Annual", "ANNUAL ", "yearly"): they are repaired here, and the column refuses anything
+- * else from now on.
+- */
+-export async function up(knex) {
+-  await knex.raw(`update plans set kind = lower(btrim(kind)) where kind <> lower(btrim(kind))`);
+-  await knex.raw(`update plans set kind = 'annual' where kind = 'yearly'`);
+-  await knex.raw(`alter table plans add constraint plans_kind_check check (kind in ('monthly', 'annual', 'pack'))`);
+-}
+-
+-export async function down(knex) {
+-  await knex.raw('alter table plans drop constraint plans_kind_check');
+-}
+diff --git a/server/src/routes/plans.js b/server/src/routes/plans.js
+index bd74767..b042def 100644
+--- a/server/src/routes/plans.js
++++ b/server/src/routes/plans.js
+@@ -1,7 +1,6 @@
+ import { Router } from 'express';
+ import { NotFoundError, UnprocessableError } from '../errors.js';
+ import { idOf } from '../ids.js';
+-import { normalizeKind } from '../services/kinds.js';
+ import { findPlan, hasMembers, listPlans, savePlan, setArchived, toPlan } from '../services/plans.js';
+ import { check, planConstraints } from '../validators.js';
+ 
+@@ -10,7 +9,7 @@ const router = Router();
+ function checkPlan(body) {
+   const fields = check(body, planConstraints) || {};
+   // kind always comes lowercase from the form
+-  const kind = normalizeKind(body && body.kind);
++  const kind = body && body.kind;
+   if (!kind) {
+     fields.kind = 'Choose monthly, annual or visit pack';
+   }
+@@ -51,7 +50,7 @@ router.put('/plans/:id', function (req, res, next) {
+         throw new NotFoundError('There is no plan with this number');
+       }
+       return hasMembers(found.id).then(function (used) {
+-        if (used && normalizeKind(req.body.kind) !== found.kind) {
++        if (used && req.body.kind !== found.kind) {
+           throw new UnprocessableError({ kind: 'A plan that has members keeps its kind' });
+         }
+         return savePlan(req.body, found.id);
+diff --git a/server/src/seed/plans.js b/server/src/seed/plans.js
+index d468705..8a27b45 100644
+--- a/server/src/seed/plans.js
++++ b/server/src/seed/plans.js
+@@ -16,7 +16,7 @@ export const PLANS = [
+   { key: 'pack', name: '10-Visit Pack', kind: 'pack', priceCents: 13000, visits: 10, validMonths: 6, description: 'Each check-in uses one visit. Valid for 6 months after the purchase.' },
+   { key: 'dayPass', name: 'Day Pass', kind: 'pack', priceCents: 1800, visits: 1, description: 'One visit on the day it is sold.' },
+   { key: 'foundersMonthly', name: 'Founders Monthly', kind: 'monthly', priceCents: 2900, archivedOn: '2022-12-31', description: 'Sold until 2022. The members who have it keep it; it cannot be sold.' },
+-  { key: 'foundersAnnual', name: 'Founders Annual', kind: 'annual', priceCents: 2900, discountPercent: 15, archivedOn: '2022-12-31', description: 'The yearly plan of the first members, sold until 2022.' },
+-  { key: 'corporateAnnual', name: 'Corporate Annual', kind: 'annual', priceCents: 4500, discountPercent: 15, archivedOn: '2024-06-30', description: 'Sold through employers until the middle of 2024.' },
+-  { key: 'familyAnnual', name: 'Family Annual', kind: 'annual', priceCents: 7900, discountPercent: 15, archivedOn: '2025-01-31', description: 'One yearly plan for a household of up to four, sold until January 2025.' },
++  { key: 'foundersAnnual', name: 'Founders Annual', kind: 'Annual', priceCents: 2900, discountPercent: 15, archivedOn: '2022-12-31', description: 'The yearly plan of the first members, sold until 2022.' },
++  { key: 'corporateAnnual', name: 'Corporate Annual', kind: 'yearly', priceCents: 4500, discountPercent: 15, archivedOn: '2024-06-30', description: 'Sold through employers until the middle of 2024.' },
++  { key: 'familyAnnual', name: 'Family Annual', kind: 'ANNUAL ', priceCents: 7900, discountPercent: 15, archivedOn: '2025-01-31', description: 'One yearly plan for a household of up to four, sold until January 2025.' },
+ ];
+diff --git a/server/src/services/kinds.js b/server/src/services/kinds.js
+deleted file mode 100644
+index d8b62f4..0000000
+--- a/server/src/services/kinds.js
++++ /dev/null
+@@ -1,14 +0,0 @@
+-// What a plan can be.
+-export const KINDS = ['monthly', 'annual', 'pack'];
+-
+-const SYNONYMS = { yearly: 'annual' };
+-
+-// The kind as the database keeps it, or null when the text is not one of the three.
+-export function normalizeKind(text) {
+-  if (typeof text !== 'string') {
+-    return null;
+-  }
+-  const folded = text.trim().toLowerCase();
+-  const kind = SYNONYMS[folded] ?? folded;
+-  return KINDS.includes(kind) ? kind : null;
+-}
+diff --git a/server/src/services/plans.js b/server/src/services/plans.js
+index 638baa6..c5c9a87 100644
+--- a/server/src/services/plans.js
++++ b/server/src/services/plans.js
+@@ -1,6 +1,5 @@
+ import { getKnex } from '../db/knex.js';
+ import { annualPriceCents } from './pricing.js';
+-import { normalizeKind } from './kinds.js';
+ 
+ const members = (knex) =>
+   knex('members').whereNull('canceled_on').whereRaw('members.plan_id = plans.id').count().as('members');
+@@ -33,7 +32,7 @@ export async function listPlans({ archived = false } = {}) {
+ 
+ export async function savePlan(input, id) {
+   const knex = getKnex();
+-  const kind = normalizeKind(input.kind);
++  const kind = input.kind;
+   const row = {
+     name: input.name.trim(),
+     kind,

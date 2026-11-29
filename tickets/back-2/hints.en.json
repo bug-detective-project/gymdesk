@@ -1,0 +1,7 @@
+{
+  "hints": [
+    "Two things are wrong, and the card asks for both: the records already in the database, and the code that let them in. Start with the code: find where a plan's kind is saved and where the renewal decides whether a plan is annual.",
+    "`savePlan` in `server/src/services/plans.js` stores `input.kind` as it came, and `checkPlan` in `server/src/routes/plans.js` only checks that something was sent (the comment above it says the form always sends lowercase: it no longer matters what the form does; the API takes what it gets). The prices compare `plan.kind === 'annual'` (`server/src/services/pricing.js`, `billing.js`), so `Annual`, `yearly` and `ANNUAL ` all fall into the monthly branch.",
+    "Three parts. (1) A function that reads a kind the way people type it: trim, lowercase, `yearly` → `annual`, and `null` for anything else; use it in `checkPlan` (null → 422 on `kind`) and in `savePlan`. (2) A new migration in `server/src/migrations/` that repairs the rows (`update plans set kind = lower(btrim(kind))`, then `yearly` → `annual`) and adds `check (kind in ('monthly', 'annual', 'pack'))`, so the database refuses a fourth spelling on its own. (3) The sample data in `server/src/seed/plans.js` must use the three kinds, or `npm run db:reset` will hit your new check."
+  ]
+}

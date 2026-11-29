@@ -1,0 +1,7 @@
+{
+  "hints": [
+    "Duas coisas estão erradas, e o card pede as duas: os registros que já estão no banco, e o código que deixou eles entrarem. Comece pelo código: ache onde o tipo do plano é gravado e onde a renovação decide se um plano é anual.",
+    "O `savePlan` em `server/src/services/plans.js` grava `input.kind` como veio, e o `checkPlan` em `server/src/routes/plans.js` só confere que algo foi enviado (o comentário em cima diz que o formulário sempre manda minúsculas: não importa mais o que o formulário faz; a API aceita o que recebe). Os preços comparam `plan.kind === 'annual'` (`server/src/services/pricing.js`, `billing.js`), então `Annual`, `yearly` e `ANNUAL ` caem todos no ramo mensal.",
+    "Três partes. (1) Uma função que lê o tipo do jeito que as pessoas digitam: tira espaços, passa para minúsculas, `yearly` → `annual`, e `null` para o resto; use no `checkPlan` (nulo → 422 no `kind`) e no `savePlan`. (2) Uma migração nova em `server/src/migrations/` que repara as linhas (`update plans set kind = lower(btrim(kind))`, depois `yearly` → `annual`) e acrescenta `check (kind in ('monthly', 'annual', 'pack'))`, para o banco recusar uma quarta grafia sozinho. (3) Os dados de exemplo em `server/src/seed/plans.js` precisam usar os três tipos, senão o `npm run db:reset` esbarra na sua restrição nova."
+  ]
+}

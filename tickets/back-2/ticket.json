@@ -1,0 +1,13 @@
+{
+  "type": "fix",
+  "skills": {
+    "en": [
+      "Repairing the data the bug damaged",
+      "Migrations and schema changes"
+    ],
+    "pt": [
+      "Consertar os dados que o bug estragou",
+      "Migrações e evolução do esquema"
+    ]
+  }
+}
