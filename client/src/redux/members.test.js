@@ -4,17 +4,17 @@ import members from './reducers/members';
 
 const bell = { id: 1, firstName: 'Marcus', lastName: 'Bell', plan: { id: 1, name: 'Monthly Unlimited', kind: 'monthly' } };
 const alvarez = { id: 16, firstName: 'Inés', lastName: 'Álvarez', plan: { id: 3, name: 'Student Monthly', kind: 'monthly' } };
-const loaded = members(undefined, { type: MEMBERS_LOADED, members: [alvarez, bell], sort: 'name' });
+const loaded = members(undefined, { type: MEMBERS_LOADED, members: [alvarez, bell], sort: 'name', dir: 'desc' });
 
 describe('the members in the store', () => {
   it('starts empty and not loaded', () => {
-    expect(members(undefined, { type: '@@init' })).toEqual({ list: {}, ids: [], sort: 'name', loading: false, loaded: false, error: null });
+    expect(members(undefined, { type: '@@init' })).toEqual({ list: {}, ids: [], sort: 'name', dir: 'asc', loading: false, loaded: false, error: null });
   });
 
-  it('keeps the members by id and their order beside them', () => {
+  it('keeps the members by id, and their order and its direction beside them', () => {
     expect(loaded.list).toEqual({ 1: bell, 16: alvarez });
     expect(loaded.ids).toEqual([16, 1]);
-    expect(loaded).toMatchObject({ loading: false, loaded: true, error: null, sort: 'name' });
+    expect(loaded).toMatchObject({ loading: false, loaded: true, error: null, sort: 'name', dir: 'desc' });
   });
 
   it('a changed member replaces only that member', () => {
