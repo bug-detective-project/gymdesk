@@ -1,0 +1,7 @@
+{
+  "hints": [
+    "The list reads the plan with its own query; the profile reads it through another function. Start at the route of `GET /api/members/:id` and follow what it calls until you find the line that writes.",
+    "The route calls `loadProfile` in `server/src/services/members.js`, which calls `getPlan(row.id)` in `server/src/services/plans.js`. The name says it reads. Read its body: when the plan is archived, it updates `members.plan_id` to the first monthly plan on sale and returns that one.",
+    "A read should only read. Make `getPlan` return the member's plan, archived or not, with no `update`: the join of `plans` and `members` it already does is all it needs. The archived plan is not a problem to fix on read; members keep archived plans on purpose, and changing a plan has its own route. (Tom's question, how many were moved, is answered in the database: compare the members' plans with their payments.)"
+  ]
+}

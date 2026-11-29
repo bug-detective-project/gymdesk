@@ -1,0 +1,13 @@
+{
+  "type": "fix",
+  "skills": {
+    "en": [
+      "Fixing the cause, not the symptom",
+      "Reading errors and debugging"
+    ],
+    "pt": [
+      "Corrigir a causa, não o sintoma",
+      "Ler erros e depurar"
+    ]
+  }
+}

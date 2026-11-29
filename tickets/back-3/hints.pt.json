@@ -1,0 +1,7 @@
+{
+  "hints": [
+    "A lista lê o plano com uma consulta própria; a ficha lê por outra função. Comece na rota de `GET /api/members/:id` e siga o que ela chama até achar a linha que grava.",
+    "A rota chama o `loadProfile` em `server/src/services/members.js`, que chama o `getPlan(row.id)` em `server/src/services/plans.js`. O nome diz que lê. Leia o corpo: quando o plano está arquivado, ele faz `update` de `members.plan_id` para o primeiro plano mensal à venda e devolve esse.",
+    "Uma leitura só deveria ler. Faça o `getPlan` devolver o plano do aluno, arquivado ou não, sem `update`: a junção de `plans` com `members` que ele já faz é tudo de que precisa. Plano arquivado não é um problema para consertar na leitura; os alunos mantêm planos arquivados de propósito, e trocar de plano tem a sua própria rota. (A pergunta do Tom, quantos foram trocados, se responde no banco: compare o plano dos alunos com os pagamentos deles.)"
+  ]
+}

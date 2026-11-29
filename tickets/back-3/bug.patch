@@ -1,0 +1,24 @@
+diff --git a/server/src/services/plans.js b/server/src/services/plans.js
+index 638baa6..45f041c 100644
+--- a/server/src/services/plans.js
++++ b/server/src/services/plans.js
+@@ -5,10 +5,17 @@ import { normalizeKind } from './kinds.js';
+ const members = (knex) =>
+   knex('members').whereNull('canceled_on').whereRaw('members.plan_id = plans.id').count().as('members');
+ 
+-/** The plan a member has, on sale or not. */
++/** The plan a member has. */
+ export async function getPlan(memberId) {
+   const knex = getKnex();
+-  return knex('plans').join('members', 'members.plan_id', 'plans.id').where('members.id', memberId).first('plans.*');
++  const plan = await knex('plans').join('members', 'members.plan_id', 'plans.id').where('members.id', memberId).first('plans.*');
++  if (plan && plan.archived_at) {
++    // A plan that is no longer sold falls back to the default one.
++    const fallback = await knex('plans').whereNull('archived_at').where({ kind: 'monthly' }).orderBy('id').first();
++    await knex('members').where({ id: memberId }).update({ plan_id: fallback.id });
++    return fallback;
++  }
++  return plan;
+ }
+ 
+ export async function findPlan(id) {

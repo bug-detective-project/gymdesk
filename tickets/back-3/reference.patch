@@ -1,0 +1,62 @@
+diff --git a/server/src/services/getPlanReadOnly.test.js b/server/src/services/getPlanReadOnly.test.js
+new file mode 100644
+index 0000000..c5d3086
+--- /dev/null
++++ b/server/src/services/getPlanReadOnly.test.js
+@@ -0,0 +1,32 @@
++import { describe, expect, it } from 'vitest';
++import { getKnex } from '../db/knex.js';
++import { useApi } from '../test/api.js';
++import { getPlan } from './plans.js';
++
++describe('reading the plan of a member changes nothing', () => {
++  const api = useApi({ database: true });
++
++  it('gives the plan the member has, even one that is no longer sold', async () => {
++    const gloria = await api.member('Gloria', 'Jensen');
++    expect(await getPlan(gloria.id)).toMatchObject({ name: 'Founders Monthly', price_cents: 2900 });
++    expect((await getPlan(gloria.id)).archived_at).not.toBeNull();
++  });
++
++  it('leaves the members and the plans as they were', async () => {
++    const gloria = await api.member('Gloria', 'Jensen');
++    const snapshot = async () => ({ members: await getKnex()('members').orderBy('id'), plans: await getKnex()('plans').orderBy('id') });
++    const before = await snapshot();
++    await getPlan(gloria.id);
++    await getPlan(gloria.id);
++    expect(await snapshot()).toEqual(before);
++  });
++
++  it('opening the profile twice keeps Founders Monthly and its 2900 a month', async () => {
++    const gloria = await api.member('Gloria', 'Jensen');
++    await api.get(`/api/members/${gloria.id}`);
++    const { body } = await api.get(`/api/members/${gloria.id}`);
++    expect(body.plan).toMatchObject({ name: 'Founders Monthly', priceCents: 2900, archived: true });
++    expect(body.nextPayment).toMatchObject({ amountCents: 2900 });
++    expect(await api.member('Gloria', 'Jensen')).toMatchObject({ plan: { name: 'Founders Monthly' } });
++  });
++});
+diff --git a/server/src/services/plans.js b/server/src/services/plans.js
+index 45f041c..638baa6 100644
+--- a/server/src/services/plans.js
++++ b/server/src/services/plans.js
+@@ -5,17 +5,10 @@ import { normalizeKind } from './kinds.js';
+ const members = (knex) =>
+   knex('members').whereNull('canceled_on').whereRaw('members.plan_id = plans.id').count().as('members');
+ 
+-/** The plan a member has. */
++/** The plan a member has, on sale or not. */
+ export async function getPlan(memberId) {
+   const knex = getKnex();
+-  const plan = await knex('plans').join('members', 'members.plan_id', 'plans.id').where('members.id', memberId).first('plans.*');
+-  if (plan && plan.archived_at) {
+-    // A plan that is no longer sold falls back to the default one.
+-    const fallback = await knex('plans').whereNull('archived_at').where({ kind: 'monthly' }).orderBy('id').first();
+-    await knex('members').where({ id: memberId }).update({ plan_id: fallback.id });
+-    return fallback;
+-  }
+-  return plan;
++  return knex('plans').join('members', 'members.plan_id', 'plans.id').where('members.id', memberId).first('plans.*');
+ }
+ 
+ export async function findPlan(id) {
