@@ -38,12 +38,13 @@ test.describe('Ticket front-4: the members list follows what the profile changes
     await expect(rowOf(page, name)).toContainText('Active');
 
     await page.getByRole('link', { name, exact: true }).click();
-    await page.getByRole('button', { name: 'Freeze' }).click();
+    await page.getByRole('button', { name: 'Freeze', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Freeze the membership?' });
     // The form opens on a freeze that starts tomorrow; a member is frozen from the first day of the freeze.
     await expect(dialog.getByLabel('From')).not.toHaveValue('');
     await dialog.getByLabel('From').fill(TODAY);
-    await dialog.getByRole('button', { name: 'Freeze' }).click();
+    // Exact: the other button of the dialog is "Do not freeze".
+    await dialog.getByRole('button', { name: 'Freeze', exact: true }).click();
     await expect(dialog).toBeHidden();
 
     await backToMembers(page);
