@@ -1,0 +1,25 @@
+{
+  "name": "server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.12.1"
+  },
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "db:reset": "node src/scripts/reset-db.js",
+    "db:migrate": "node src/scripts/migrate.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "knex": "3.3.0",
+    "pg": "8.23.1",
+    "validate.js": "0.13.1"
+  },
+  "devDependencies": {
+    "supertest": "7.3.1"
+  }
+}

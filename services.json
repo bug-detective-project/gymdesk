@@ -1,0 +1,14 @@
+{
+  "db": {
+    "image": "postgres:17",
+    "memory": "256m",
+    "env": {
+      "POSTGRES_PASSWORD": "gymdesk",
+      "POSTGRES_DB": "gymdesk",
+      "POSTGRES_INITDB_ARGS": "--locale=C --encoding=UTF8"
+    },
+    "variables": {
+      "DATABASE_URL": "postgres://postgres:gymdesk@{{host}}:{{port}}/gymdesk"
+    }
+  }
+}
