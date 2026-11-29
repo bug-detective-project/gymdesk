@@ -20,6 +20,9 @@ const STATUSES = [
   { id: 'canceled', label: 'Canceled', has: (status: string) => status === 'canceled' },
 ];
 const SORT_TEXT: any = { name: 'last name', last_visit: 'last visit' };
+/** The order a column starts in, and how the footer says the other one. */
+const FIRST_DIR: any = { name: 'asc', last_visit: 'desc' };
+const TURNED_TEXT: any = { name: ', Z to A', last_visit: ', oldest first' };
 
 function planText(member: Member) {
   return member.plan.kind === 'pack' ? `${member.plan.name} · ${member.visitsLeft} left` : member.plan.name;
@@ -28,6 +31,7 @@ function planText(member: Member) {
 export function MembersPage() {
   const dispatch: any = useDispatch();
   const members = useSelector((state: any) => state.members);
+  const locationId = useSelector((state: any) => state.location.id);
   const plans = useSelector(selectAllPlans);
   const [locations, setLocations] = useState<Location[]>([]);
   const [search, setSearch] = useState('');
@@ -49,7 +53,7 @@ export function MembersPage() {
   const wanted = STATUSES.find((item) => item.id === status)!;
   const found = members.ids
     .map((id: number) => members.list[id])
-    .filter((member: Member) => wanted.has(member.status!) && (planId === '' || String(member.plan.id) === planId) && matches(member, search));
+    .filter((member: Member) => (locationId === 'all' || member.locationId === locationId) && wanted.has(member.status!) && (planId === '' || String(member.plan.id) === planId) && matches(member, search));
   const pages = Math.max(1, Math.ceil(found.length / PAGE_SIZE));
   const current = Math.min(page, pages - 1);
   const shown = found.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
@@ -57,10 +61,15 @@ export function MembersPage() {
   const count = found.length === 1 ? '1 member' : `${found.length} members`;
   const locationName = (id: any) => locations.find((location) => location.id === id)?.name ?? '';
 
-  const sortBy = (sort: string, dir: string) => {
+  const dir = members.dir ?? FIRST_DIR[members.sort];
+  /** A click on the column the list is sorted by turns the order around; another column starts in its own order. */
+  const sortBy = (sort: string) => {
     setPage(0);
-    dispatch(fetchMembers(sort, dir));
+    dispatch(fetchMembers(sort, sort === members.sort ? (dir === 'asc' ? 'desc' : 'asc') : FIRST_DIR[sort]));
   };
+  const ariaSort = (sort: string) => (members.sort === sort ? (dir === 'asc' ? 'ascending' : 'descending') : undefined);
+  const sortedText = SORT_TEXT[members.sort] + (dir === FIRST_DIR[members.sort] ? '' : TURNED_TEXT[members.sort]);
+  const home = locationId === 'all' ? null : locations.find((location) => location.id === locationId);
   const narrow = (apply: () => void) => {
     apply();
     setPage(0);
@@ -71,7 +80,7 @@ export function MembersPage() {
       <div className="head">
         <div>
           <h1>Members</h1>
-          <p>Everyone who trains at Tallgrass, in the three locations.</p>
+          <p>{locationId === 'all' ? 'Everyone who trains at Tallgrass, in the three locations.' : `Members whose home location is ${home?.name ?? '…'}.`}</p>
         </div>
         <div className="actions">
           <Link className="btn primary" to="/members/new">
@@ -113,24 +122,26 @@ export function MembersPage() {
                 ))}
               </select>
             </label>
-            <button type="button" className="btn ghost sm" aria-label="Reload" disabled={members.loading} onClick={() => dispatch(fetchMembers(members.sort, members.sort === 'last_visit' ? 'desc' : 'asc'))}>
-              <Icon name="sort" />
+            <button type="button" className="btn ghost sm" aria-label="Reload" disabled={members.loading} onClick={() => dispatch(fetchMembers(members.sort, dir))}>
+              <Icon name="refresh" />
             </button>
           </div>
         </header>
         <table className="rows">
           <thead>
             <tr>
-              <th>
-                <button type="button" onClick={() => sortBy('name', 'asc')}>
+              <th aria-sort={ariaSort('name')}>
+                <button type="button" onClick={() => sortBy('name')}>
                   Member
+                  <Icon name="sort" />
                 </button>
               </th>
               <th>Plan</th>
               <th>Status</th>
-              <th>
-                <button type="button" onClick={() => sortBy('last_visit', 'desc')}>
+              <th aria-sort={ariaSort('last_visit')}>
+                <button type="button" onClick={() => sortBy('last_visit')}>
                   Last visit
+                  <Icon name="sort" />
                 </button>
               </th>
               <th>Home location</th>
@@ -170,7 +181,7 @@ export function MembersPage() {
         </table>
         <div className="pager">
           <span>
-            {pages === 1 ? count : `Showing ${first} to ${first + shown.length - 1} of ${found.length}`} · sorted by {SORT_TEXT[members.sort]}
+            {pages === 1 ? count : `Showing ${first} to ${first + shown.length - 1} of ${found.length}`} · sorted by {sortedText}
           </span>
           {pages > 1 && (
             <span className="actions">

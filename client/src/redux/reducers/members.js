@@ -4,6 +4,7 @@ const initialState = {
   list: {},
   ids: [],
   sort: 'name',
+  dir: 'asc',
   loading: false,
   loaded: false,
   error: null,
@@ -25,6 +26,7 @@ export default function members(state = initialState, action) {
           return member.id;
         }),
         sort: action.sort,
+        dir: action.dir,
         loading: false,
         loaded: true,
         error: null,

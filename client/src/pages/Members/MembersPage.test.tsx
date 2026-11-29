@@ -5,8 +5,8 @@ import type { MockRequest } from '../../test/mockApi.ts';
 import { renderApp } from '../../test/renderApp';
 
 describe('the Members screen', () => {
-  const open = (members: unknown[] = MEMBERS, routes = {}) =>
-    renderApp('/members', { routes: { 'GET /api/members': { members }, 'GET /api/plans': { plans: PLANS }, ...routes } });
+  const open = (members: unknown[] = MEMBERS, routes = {}, location: number | 'all' = 'all') =>
+    renderApp('/members', { location, routes: { 'GET /api/members': { members }, 'GET /api/plans': { plans: PLANS }, ...routes } });
   const names = () => screen.getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('link')[0].textContent);
   const row = (name: string) => screen.getByRole('link', { name }).closest('tr')!;
 
@@ -75,6 +75,30 @@ describe('the Members screen', () => {
     const asked = api.sent('GET /api/members').at(-1) as MockRequest;
     expect([asked.query.get('sort'), asked.query.get('dir')]).toEqual(['last_visit', 'desc']);
     expect(await screen.findByText('12 members · sorted by last visit')).toBeInTheDocument();
+  });
+
+  it('shows which column sorts the list, and turns the order around when it is clicked again', async () => {
+    const { user, api } = await open();
+    await screen.findByRole('link', { name: 'Marcus Bell' });
+    const header = (name: string) => screen.getByRole('button', { name }).closest('th')!;
+    expect(header('Member')).toHaveAttribute('aria-sort', 'ascending');
+    expect(header('Last visit')).not.toHaveAttribute('aria-sort');
+    await user.click(screen.getByRole('button', { name: 'Member' }));
+    await waitFor(() => expect(api.sent('GET /api/members')).toHaveLength(2));
+    const asked = api.sent('GET /api/members').at(-1) as MockRequest;
+    expect([asked.query.get('sort'), asked.query.get('dir')]).toEqual(['name', 'desc']);
+    expect(await screen.findByText('12 members · sorted by last name, Z to A')).toBeInTheDocument();
+    expect(header('Member')).toHaveAttribute('aria-sort', 'descending');
+  });
+
+  it('lists the members whose home is the chosen location, and every member for all locations', async () => {
+    const { user } = await open(MEMBERS, {}, 2);
+    await screen.findByRole('link', { name: 'Grace Okafor' });
+    expect(names()).toEqual(['Sofia de la Cruz', 'Grace Okafor', 'Ángel Ramírez', 'Anna van der Berg']);
+    expect(screen.getByText('Members whose home location is Boulder.')).toBeInTheDocument();
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Location' }), 'All locations');
+    expect(names()).toHaveLength(12);
+    expect(screen.getByText('Everyone who trains at Tallgrass, in the three locations.')).toBeInTheDocument();
   });
 
   it('does not ask the server again when the screen is opened a second time', async () => {

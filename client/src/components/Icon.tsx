@@ -83,6 +83,7 @@ const PATHS = {
       <path d="M16 2v4M8 2v4M3 10h18" />
     </>
   ),
+  refresh: <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" />,
   sort: <path d="M7 4v16M3 8l4-4 4 4M17 20V4M21 16l-4 4-4-4" />,
   dumbbell: <path d="M6.5 6.5v11M17.5 6.5v11M6.5 12h11M3 9v6M21 9v6" />,
   download: <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />,

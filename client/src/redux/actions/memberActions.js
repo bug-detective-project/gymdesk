@@ -8,7 +8,7 @@ export function fetchMembers(sort, dir) {
     dispatch(loadPlans());
     return get('/api/members?sort=' + (sort || 'name') + '&dir=' + (dir || 'asc'))
       .then(function (answer) {
-        dispatch({ type: MEMBERS_LOADED, members: answer.members, sort: sort || 'name' });
+        dispatch({ type: MEMBERS_LOADED, members: answer.members, sort: sort || 'name', dir: dir || 'asc' });
       })
       .catch(function (error) {
         dispatch({ type: MEMBERS_FAILED, error: error.message });
