@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { MARCUS, chooseLocation, members } from '../../../support/app.ts';
+import { MARCUS, TODAY, chooseLocation, members } from '../../../support/app.ts';
 
 /** Goes back to Members the way the desk does, through the menu: no reload of the page. */
 async function backToMembers(page: Page): Promise<void> {
@@ -29,7 +29,7 @@ test.describe('Ticket front-4: the members list follows what the profile changes
     await expect(rowOf(page, name)).toContainText('Annual Unlimited');
   });
 
-  test('after a freeze on the profile, the list shows the member as frozen', async ({ page, request }) => {
+  test('after a freeze that starts today, the list shows the member as frozen', async ({ page, request }) => {
     const member = (await members(request)).find((one) => one.status === 'active' && one.plan.kind === 'monthly' && one.lastName !== MARCUS.lastName);
     expect(member).toBeTruthy();
     const name = `${member!.firstName} ${member!.lastName}`;
@@ -40,7 +40,9 @@ test.describe('Ticket front-4: the members list follows what the profile changes
     await page.getByRole('link', { name, exact: true }).click();
     await page.getByRole('button', { name: 'Freeze' }).click();
     const dialog = page.getByRole('dialog', { name: 'Freeze the membership?' });
+    // The form opens on a freeze that starts tomorrow; a member is frozen from the first day of the freeze.
     await expect(dialog.getByLabel('From')).not.toHaveValue('');
+    await dialog.getByLabel('From').fill(TODAY);
     await dialog.getByRole('button', { name: 'Freeze' }).click();
     await expect(dialog).toBeHidden();
 

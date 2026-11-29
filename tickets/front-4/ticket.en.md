@@ -18,7 +18,7 @@
 
 Yesterday I moved Marcus Bell from Monthly Unlimited to the annual plan on his profile. The profile showed the new plan and the payment straight away. Then I went back to **Members** through the menu, and his row still said **Monthly Unlimited**, with the old due date. I almost charged him again.
 
-If I reload the page, the list is right. The same happens with a freeze: the profile says frozen, the list still says Active.
+If I reload the page, the list is right. The same happens with a freeze that starts today: the profile says frozen, the list still says Active.
 
 ## Steps to reproduce
 

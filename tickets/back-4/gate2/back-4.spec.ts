@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext } from '@playwright/test';
-import { LOCATIONS, LUIS, MARCUS, TODAY, memberNamed } from '../../../support/app.ts';
+import { LOCATIONS, LUIS, MARCUS, TODAY, memberNamed, members } from '../../../support/app.ts';
+import type { Member } from '../../../support/app.ts';
 
 interface Report {
   visits: number;
@@ -44,10 +45,29 @@ test.describe('Ticket back-4: the attendance report counts a visit once', () => 
     expect(visitsToday(await report(request))).toBe(before + 1);
   });
 
-  test('the total of the week counts a member who trained in two gyms on a day once, so it is less than the sum of the gyms', async ({ request }) => {
-    const body = await report(request);
-    const byGym = body.byLocation.reduce((sum, row) => sum + row.visits, 0);
-    expect(body.visits).toBe(body.byDay.reduce((sum, day) => sum + day.visits, 0));
-    expect(body.visits).toBeLessThan(byGym);
+  test('a member who trains in two gyms on the same day counts in both gyms and once in the total', async ({ request }) => {
+    // Someone the turnstile lets in who has not come in today, at any gym.
+    let member: Member | undefined;
+    for (const candidate of (await members(request)).filter((one) => one.status === 'active' && one.plan.kind !== 'pack' && one.lastName !== MARCUS.lastName)) {
+      const lookup = await request.get(`/api/checkins/lookup?q=${encodeURIComponent(candidate.keyTag)}`);
+      if (!((await lookup.json()) as { members: { visitedToday: boolean }[] }).members[0].visitedToday) {
+        member = candidate;
+        break;
+      }
+    }
+    expect(member, 'a member who has not come in today').toBeTruthy();
+    const before = await report(request);
+    const at = (body: Report, locationId: number) => body.byLocation.find((row) => row.locationId === locationId)?.visits ?? 0;
+
+    // Coming in at the second gym closes the visit left open at the first.
+    await checkIn(request, member!.id, LOCATIONS.boulder);
+    await checkIn(request, member!.id, LOCATIONS.denver);
+
+    const after = await report(request);
+    expect(at(after, LOCATIONS.boulder)).toBe(at(before, LOCATIONS.boulder) + 1);
+    expect(at(after, LOCATIONS.denver)).toBe(at(before, LOCATIONS.denver) + 1);
+    expect(visitsToday(after)).toBe(visitsToday(before) + 1);
+    expect(after.visits).toBe(before.visits + 1);
+    expect(after.visits).toBe(after.byDay.reduce((sum, day) => sum + day.visits, 0));
   });
 });

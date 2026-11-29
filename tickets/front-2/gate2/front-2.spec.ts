@@ -33,7 +33,8 @@ test.describe('Ticket front-2: the turnstile tells zero visits apart from no lim
   });
 
   test('a pack with visits left is still let in', async ({ page, request }) => {
-    const packs = (await membersOnPlan(request, '10-Visit Pack')).filter((member) => (member.visitsLeft ?? 0) > 1);
+    // `active` leaves out the pack that ran out of time with visits still in it.
+    const packs = (await membersOnPlan(request, '10-Visit Pack')).filter((member) => member.status === 'active' && (member.visitsLeft ?? 0) > 1);
     expect(packs.length).toBeGreaterThan(0);
     await chooseLocation(page, LOCATIONS.denver);
     await page.goto(`/?q=${encodeURIComponent(packs[0].keyTag)}`);

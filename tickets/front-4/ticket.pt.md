@@ -18,7 +18,7 @@
 
 Ontem eu passei o Marcus Bell do Monthly Unlimited para o plano anual, na ficha dele. A ficha mostrou o plano novo e o pagamento na hora. Depois voltei para **Members** pelo menu, e a linha dele ainda dizia **Monthly Unlimited**, com o vencimento antigo. Quase cobrei dele de novo.
 
-Se eu recarrego a página, a lista fica certa. O mesmo acontece com o congelamento: a ficha diz congelado, a lista ainda diz Active.
+Se eu recarrego a página, a lista fica certa. O mesmo acontece com um congelamento que começa hoje: a ficha diz congelado, a lista ainda diz Active.
 
 ## Passos para reproduzir
 

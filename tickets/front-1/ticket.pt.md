@@ -56,4 +56,4 @@ O servidor manda a etiqueta de cada aluno; a tela tem esse dado.
 ## Atividade
 
 **Carmen Ellis** · 1 dez. 2026 09:05
-> Eu lembro desse. Alguém consertou a busca por etiqueta em julho, o commit ainda está no histórico. Não sei por que voltou.
+> Eu lembro desse. Alguém consertou a busca por etiqueta em julho e me mostrou funcionando. Não sei por que não está na nossa tela.

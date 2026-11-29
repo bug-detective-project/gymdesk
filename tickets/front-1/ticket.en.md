@@ -56,4 +56,4 @@ The server sends the key tag of every member; the screen has it.
 ## Activity
 
 **Carmen Ellis** · Dec 1, 2026 09:05
-> I remember this one. Somebody fixed the key tag search back in July, the commit is still in the history. I don't know why it came back.
+> I remember this one. Somebody fixed the key tag search back in July and showed it to me working. I don't know why it is not on our screen.

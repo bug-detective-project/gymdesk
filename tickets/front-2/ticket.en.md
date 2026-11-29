@@ -23,7 +23,7 @@ The members on monthly and annual plans look fine. It seems to be only the packs
 ## Steps to reproduce
 
 1. Open GymDesk with **Denver LoDo** chosen at the top. Stay on **Check-in**.
-2. Type `Luis` in the search and press **Look up**, then pick **Luis Herrera**.
+2. Type `Luis` in the search and press **Look up**: the answer for **Luis Herrera** shows.
 
 What the server knows about him:
 

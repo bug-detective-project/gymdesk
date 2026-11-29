@@ -23,7 +23,7 @@ Os alunos de plano mensal e anual parecem normais. Parece ser só com os pacotes
 ## Passos para reproduzir
 
 1. Abra o GymDesk com **Denver LoDo** escolhida no topo. Fique em **Check-in**.
-2. Digite `Luis` na busca, aperte **Look up** e escolha **Luis Herrera**.
+2. Digite `Luis` na busca e aperte **Look up**: aparece a resposta do **Luis Herrera**.
 
 O que o servidor sabe dele:
 
