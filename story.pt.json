@@ -62,6 +62,10 @@
       "front-5": {
         "subject": "Novo ticket: GD-105",
         "body": "O Tom quer o próximo módulo da store no Redux Toolkit: os planos. É uma refatoração, então a Carmen não pode perceber nada na tela Plans.\n\nO card diz exatamente o que precisa ser verdade quando você terminar."
+      },
+      "back-1": {
+        "subject": "Novo ticket: GD-201",
+        "body": "Pediram à Chloé Martin US$ 580,65 para renovar um plano anual que custa US$ 499,80 na matrícula, e a troca do Marcus Bell para o anual também veio alta. O Tom quer que seja a última vez.\n\nDescubra por que o mesmo plano tem mais de um preço."
       }
     },
     "completion": {

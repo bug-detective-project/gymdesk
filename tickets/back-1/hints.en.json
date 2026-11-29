@@ -1,0 +1,7 @@
+{
+  "hints": [
+    "Three routes quote the annual plan: the sign-up (`GET /api/members/quote`), the change of plan (`GET /api/members/:id/plan-quote`) and the renewal (`GET /api/payments/renewal-quote`). Follow each one to the function that builds its price lines, and compare the three.",
+    "All three end in `server/src/services/pricing.js`. `firstPayment` builds the lines with `priceLines`, which uses `annualPriceCents`: the discount on the twelve months. `changePlan` and `renewal` each build their own annual lines, and both take the discount off one month: `Math.round((price_cents * discount_percent) / 100)`. $588.00 less $7.35 is the $580.65 Chloé was asked for.",
+    "Delete the two copies and use `priceLines(plan)` everywhere: in `renewal`, `const lines = priceLines(plan);`; in `changePlan`, start from `firstPayment(newPlan, today)` as is, and add the credit line to its lines. Then the annual price has one definition, `annualPriceCents`, and the next rule about it changes the three quotes at once."
+  ]
+}

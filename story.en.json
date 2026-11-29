@@ -62,6 +62,10 @@
       "front-5": {
         "subject": "New ticket: GD-105",
         "body": "Tom wants the next module of the store on Redux Toolkit: the plans. It is a refactoring, so Carmen should not notice a thing on the Plans screen.\n\nThe card says exactly what has to be true when you are done."
+      },
+      "back-1": {
+        "subject": "New ticket: GD-201",
+        "body": "Chloé Martin was asked for $580.65 to renew an annual plan that costs $499.80 at sign-up, and Marcus Bell's change to annual came out high too. Tom wants it to be the last time.\n\nFind out why the same plan has more than one price."
       }
     },
     "completion": {

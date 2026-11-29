@@ -1,0 +1,39 @@
+diff --git a/server/src/services/pricing.js b/server/src/services/pricing.js
+index 552177f..22aae21 100644
+--- a/server/src/services/pricing.js
++++ b/server/src/services/pricing.js
+@@ -40,7 +40,18 @@ export function firstPayment(plan, day) {
+  * that were paid and not used come back as credit, never more than the new plan costs.
+  */
+ export function changePlan(member, currentPlan, newPlan, today) {
+-  const quote = firstPayment(newPlan, today);
++  const first = firstPayment(newPlan, today);
++  // A switch to the annual plan: the twelve months, less the plan's discount.
++  const quote
++    = newPlan.kind === 'annual'
++      ? (() => {
++          const lines = [
++            { label: '12 months', unitCents: newPlan.price_cents, cents: 12 * newPlan.price_cents },
++            { label: `Annual discount (${newPlan.discount_percent}%)`, cents: -Math.round((newPlan.price_cents * newPlan.discount_percent) / 100) },
++          ];
++          return { ...first, lines, dueCents: sum(lines) };
++        })()
++      : first;
+   if (currentPlan.kind !== 'monthly' || !member.paid_through || member.paid_through < today) {
+     return quote;
+   }
+@@ -52,7 +63,13 @@ export function changePlan(member, currentPlan, newPlan, today) {
+ 
+ /** The next payment of a monthly or annual plan: one more period after the last paid day. */
+ export function renewal(member, plan) {
+-  const lines = priceLines(plan);
++  const lines
++    = plan.kind === 'annual'
++      ? [
++          { label: '12 months', unitCents: plan.price_cents, cents: 12 * plan.price_cents },
++          { label: `Annual discount (${plan.discount_percent}%)`, cents: -Math.round((plan.price_cents * plan.discount_percent) / 100) },
++        ]
++      : priceLines(plan);
+   const due = addDays(member.paid_through, 1);
+   return { lines, dueCents: sum(lines), paidThrough: addDays(addMonths(due, plan.kind === 'annual' ? 12 : 1), -1) };
+ }
