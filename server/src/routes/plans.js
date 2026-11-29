@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { NotFoundError, UnprocessableError } from '../errors.js';
 import { normalizeKind } from '../services/kinds.js';
-import { findPlan, listPlans, savePlan, setArchived, toPlan } from '../services/plans.js';
+import { findPlan, hasMembers, listPlans, savePlan, setArchived, toPlan } from '../services/plans.js';
 import { check, planConstraints } from '../validators.js';
 
 const router = Router();
@@ -49,7 +49,12 @@ router.put('/plans/:id', function (req, res, next) {
       if (!found) {
         throw new NotFoundError('There is no plan with this number');
       }
-      return savePlan(req.body, found.id);
+      return hasMembers(found.id).then(function (used) {
+        if (used && normalizeKind(req.body.kind) !== found.kind) {
+          throw new UnprocessableError({ kind: 'A plan that has members keeps its kind' });
+        }
+        return savePlan(req.body, found.id);
+      });
     })
     .then(function (plan) {
       res.json({ plan: toPlan(plan) });

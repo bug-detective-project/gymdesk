@@ -124,6 +124,20 @@ describe('the members', () => {
     expect(body.member).toMatchObject({ frozenFrom: '2026-12-04', frozenUntil: '2027-01-04', paidThrough: '2027-02-01' });
   });
 
+  it('refuses to freeze a member who is late, one who is frozen, and a freeze that starts in the past', async () => {
+    const freeze = async (first, last, from = '2026-12-04', until = '2027-01-04') => api.post(`/api/members/${(await api.member(first, last)).id}/freeze`, { from, until });
+    const late = await freeze('Hannah', 'Kim');
+    expect(late.status).toBe(409);
+    expect(late.body.error).toBe('A membership with a payment late cannot be frozen');
+    expect(await api.member('Hannah', 'Kim')).toMatchObject({ status: 'overdue', dueOn: '2026-11-20' });
+    const frozen = await freeze('Sofia', 'de la Cruz');
+    expect(frozen.status).toBe(409);
+    expect(frozen.body.error).toBe('This membership is already frozen');
+    const past = await freeze('Marcus', 'Bell', '2026-12-01', '2026-12-20');
+    expect(past.status).toBe(422);
+    expect(past.body.fields).toEqual({ from: 'A freeze starts today or later' });
+  });
+
   it('cancels a member, who keeps the plan until the last paid day', async () => {
     const marcus = await api.member('Marcus', 'Bell');
     const { status, body } = await api.post(`/api/members/${marcus.id}/cancel`, { reason: 'Moving away' });

@@ -1,5 +1,6 @@
 import { get, post } from '../../api/api';
 import { BILLING_FAILED, BILLING_LOADED, BILLING_REQUESTED } from '../constants/paymentTypes';
+import { memberChanged } from './memberActions';
 
 function locationQuery(locationId) {
   return locationId === 'all' ? '' : 'locationId=' + locationId + '&';
@@ -22,6 +23,7 @@ export function fetchBilling(locationId, status) {
 export function recordPayment(payment, locationId, status) {
   return function (dispatch) {
     return post('/api/payments', payment).then(function (answer) {
+      dispatch(memberChanged(answer.member));
       dispatch(fetchBilling(locationId, status)).catch(function () {});
       return answer;
     });

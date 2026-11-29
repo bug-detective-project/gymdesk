@@ -73,7 +73,16 @@ class PlanForm extends React.Component {
       <Dialog title={this.props.plan ? 'Edit plan' : 'New plan'} onClose={this.props.onClose}>
         <form className="form" onSubmit={this.onSubmit} noValidate>
           <Field label="Name" name="name" wide value={state.name} onChange={this.onChange} error={state.fields.name} />
-          <Field label="Kind" name="kind" as="select" value={state.kind} onChange={this.onChange} error={state.fields.kind}>
+          <Field
+            label="Kind"
+            name="kind"
+            as="select"
+            value={state.kind}
+            onChange={this.onChange}
+            error={state.fields.kind}
+            disabled={Boolean(this.props.plan && this.props.plan.members > 0)}
+            hint={this.props.plan && this.props.plan.members > 0 ? 'A plan that has members keeps its kind' : undefined}
+          >
             <option value="monthly">Monthly</option>
             <option value="annual">Annual</option>
             <option value="pack">Visit pack</option>

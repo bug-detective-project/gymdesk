@@ -6,6 +6,7 @@ import { Badge } from '../../components/Badge';
 import { Icon } from '../../components/Icon';
 import { fetchBilling, recordPayment } from '../../redux/actions/paymentActions';
 import { formatDate, formatDay, formatMoney } from '../../utils/format';
+import { fold } from '../../utils/search';
 import RecordPayment from './RecordPayment';
 
 const FILTERS = [
@@ -81,8 +82,9 @@ class BillingPage extends React.Component {
     const { summary, dues, error } = this.props;
     const { status, search, paying } = this.state;
     const month = summary ? formatDate(summary.month + '-01').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+    const wanted = fold(search);
     const shown = dues.filter(function (due) {
-      return due.name.toLowerCase().indexOf(search.trim().toLowerCase()) !== -1;
+      return fold(due.name).indexOf(wanted) !== -1;
     });
     return (
       <>
@@ -140,7 +142,7 @@ class BillingPage extends React.Component {
             <div className="toolbar" style={{ flex: 1 }}>
               <div className="search">
                 <Icon name="search" />
-                <input className="input" aria-label="Search dues" placeholder="Member name" value={search} onChange={(event) => this.setState({ search: event.target.value })} />
+                <input className="input" type="search" aria-label="Search dues" placeholder="Member name" value={search} onChange={(event) => this.setState({ search: event.target.value })} />
               </div>
               <div className="seg" role="group" aria-label="Status">
                 {FILTERS.map((filter) => (

@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import { lookupMembers, postCheckIn, postCheckOut } from '../api/checkins.ts';
 import { ApiError } from '../api/request.ts';
+import { memberChanged } from '../redux/actions/memberActions';
 import type { Facts } from '../pages/CheckIn/types.ts';
 
 interface CheckinState {
@@ -31,12 +32,14 @@ export const lookup = createAsyncThunk<Facts[], string, { rejectValue: string }>
   }
 });
 
-export const checkIn = createAsyncThunk<{ facts: Facts; visitId: number; visitsLeft: number | null }, { facts: Facts; locationId: number }, { rejectValue: string }>(
+export const checkIn = createAsyncThunk<{ facts: Facts; visitId: number; locationId: number; visitsLeft: number | null; alreadyHere: boolean }, { facts: Facts; locationId: number }, { rejectValue: string }>(
   'checkin/checkIn',
-  async ({ facts, locationId }, { rejectWithValue }) => {
+  async ({ facts, locationId }, { dispatch, rejectWithValue }) => {
     try {
-      const { visit, visitsLeft } = await postCheckIn(facts.id, locationId);
-      return { facts, visitId: visit.id, visitsLeft };
+      const { visit, visitsLeft, alreadyHere } = await postCheckIn(facts.id, locationId);
+      // The list of members shows the last visit and what is left of a pack.
+      dispatch(memberChanged({ id: facts.id, visitsLeft, lastVisit: visit.checkedInAt }));
+      return { facts, visitId: visit.id, locationId, visitsLeft, alreadyHere };
     } catch (error) {
       return rejectWithValue(`The server refused the check-in: ${messageOf(error)}`);
     }
@@ -90,7 +93,7 @@ const checkinSlice = createSlice({
         state.saving = false;
         state.notice = `${nameOf(payload.facts)} is in.`;
         if (state.facts?.id === payload.facts.id) {
-          state.facts = { ...state.facts, visitedToday: true, openVisitId: payload.visitId, visitsLeft: payload.visitsLeft };
+          state.facts = { ...state.facts, visitedToday: true, openVisitId: payload.visitId, openVisitLocationId: payload.locationId, visitsLeft: payload.visitsLeft };
         }
       })
       .addCase(checkIn.rejected, (state, action) => {
@@ -100,7 +103,7 @@ const checkinSlice = createSlice({
       .addCase(checkOut.fulfilled, (state, { payload }) => {
         state.notice = `${nameOf(payload)} is out.`;
         if (state.facts?.id === payload.id) {
-          state.facts = { ...state.facts, openVisitId: null };
+          state.facts = { ...state.facts, openVisitId: null, openVisitLocationId: null };
         }
       })
       .addCase(checkOut.rejected, (state, action) => {

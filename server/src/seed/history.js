@@ -28,7 +28,7 @@ export function buildHistory(members, today, moment) {
     payments.push(...paymentsOf(member, today, random));
   }
   visits.push(...visitsOfToday(members, today, moment));
-  return { visits, payments, denied: deniedToday(members, moment) };
+  return { visits, payments, denied: deniedToday(members, today, moment) };
 }
 
 /** One visit on a past day: in at a busy hour, out about an hour later. */
@@ -113,7 +113,8 @@ function visitsOfToday(members, today, moment) {
     });
     left.forEach((member, index) => {
       const checkedIn = at(200 + index * 14, index);
-      const checkedOut = new Date(Math.min(moment.getTime(), checkedIn.getTime() + (50 + index * 6) * 60_000));
+      // Out some time after coming in, and never before it, whatever the hour the chain is created at.
+      const checkedOut = new Date(Math.max(checkedIn.getTime(), Math.min(moment.getTime(), checkedIn.getTime() + (50 + index * 6) * 60_000)));
       visits.push({ member_id: member.id, loc_id: locationId(home), checked_in_at: checkedIn, checked_out_at: checkedOut, day: today });
     });
   }
@@ -121,7 +122,8 @@ function visitsOfToday(members, today, moment) {
 }
 
 /** What the turnstiles refused today. */
-function deniedToday(members, moment) {
+function deniedToday(members, today, moment) {
+  const startOfDay = momentAt(today, '00:00:00').getTime();
   const refused = [
     ['Luis Herrera', 'no_visits', 25],
     ['Hannah Kim', 'overdue', 70],
@@ -129,7 +131,7 @@ function deniedToday(members, moment) {
   ];
   return refused.map(([name, reason, minutesAgo]) => {
     const member = members.find(({ spec }) => fullName(spec) === name);
-    return { member_id: member.id, loc_id: locationId(member.spec.home), reason, at: new Date(moment.getTime() - minutesAgo * 60_000) };
+    return { member_id: member.id, loc_id: locationId(member.spec.home), reason, at: new Date(Math.max(startOfDay, moment.getTime() - minutesAgo * 60_000)) };
   });
 }
 

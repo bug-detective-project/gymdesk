@@ -5,6 +5,7 @@ import { getList } from '../../api/api';
 import { Avatar } from '../../components/Avatar.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { fetchMembers } from '../../redux/actions/memberActions';
+import { selectAllPlans } from '../../store/plansSlice.ts';
 import type { Location, Member } from '../../types.ts';
 import { formatDay, formatDayTime } from '../../utils/format';
 import { matches } from '../../utils/search.ts';
@@ -27,7 +28,7 @@ function planText(member: Member) {
 export function MembersPage() {
   const dispatch: any = useDispatch();
   const members = useSelector((state: any) => state.members);
-  const plans = useSelector((state: any) => state.plans.items);
+  const plans = useSelector(selectAllPlans);
   const [locations, setLocations] = useState<Location[]>([]);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');

@@ -10,7 +10,8 @@ export function fetchNow(locationId: number): Promise<LocationNow> {
   return request<LocationNow>(`/api/checkins/now?locationId=${locationId}`);
 }
 
-export function postCheckIn(memberId: number, locationId: number): Promise<{ visit: Visit; visitsLeft: number | null }> {
+/** Lets a member in. `alreadyHere` says the member had not left this gym yet: nobody new came in. */
+export function postCheckIn(memberId: number, locationId: number): Promise<{ visit: Visit; visitsLeft: number | null; alreadyHere: boolean }> {
   return request('/api/checkins', { method: 'POST', body: { memberId, locationId } });
 }
 

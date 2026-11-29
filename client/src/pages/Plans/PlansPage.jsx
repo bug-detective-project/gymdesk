@@ -79,10 +79,11 @@ class PlansPage extends React.Component {
     this.props.loadPlans();
   }
 
-  // Resolves with nothing when the plan was saved, or with what the server refused.
+  // Resolves with nothing when the plan was saved, or with what the server refused. A refused
+  // save resolves to an action with `error` set and the refusal as its `payload`.
   onSave(input) {
     return this.props.savePlan(input).then((action) => {
-      if (action.meta.requestStatus === 'rejected') {
+      if (action.error) {
         return action.payload || { message: 'The plan could not be saved', fields: {} };
       }
       this.setState({ editing: null });

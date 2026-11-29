@@ -248,6 +248,7 @@ const facts = (id: number, firstName: string, lastName: string, planId: number, 
     visitedToday: false,
     visitsLast30Days: 9,
     openVisitId: null,
+    openVisitLocationId: null,
     ...extra,
   };
 };

@@ -33,6 +33,7 @@ describe('the turnstile', () => {
       visitedToday: false,
       visitsLast30Days: 14,
       openVisitId: null,
+      openVisitLocationId: null,
     });
     expect((await lookup('marc')).map((member) => member.lastName)).toContain('Bell');
     expect(await lookup('bell marcus')).toHaveLength(1);
@@ -57,7 +58,18 @@ describe('the turnstile', () => {
     expect(answer.status).toBe(201);
     expect(answer.body).toMatchObject({ visit: { memberId: marcus.id, locationId: DENVER, day: '2026-12-03', checkedOutAt: null }, visitsLeft: null });
     expect(await present(DENVER)).toBe(13);
-    expect((await lookup('TG-204817'))[0]).toMatchObject({ visitedToday: true, openVisitId: answer.body.visit.id });
+    expect(answer.body.alreadyHere).toBe(false);
+    expect((await lookup('TG-204817'))[0]).toMatchObject({ visitedToday: true, openVisitId: answer.body.visit.id, openVisitLocationId: DENVER });
+  });
+
+  it('says when the member was already in at this location, and forgets a visit left open on another day', async () => {
+    const marcus = await api.member('Marcus', 'Bell');
+    await getKnex()('visits').insert({ member_id: marcus.id, loc_id: BOULDER, day: '2026-12-02', checked_in_at: new Date('2026-12-03T01:00:00Z') });
+    expect((await lookup('TG-204817'))[0]).toMatchObject({ openVisitId: null, openVisitLocationId: null });
+    expect((await checkIn(marcus, DENVER)).body.alreadyHere).toBe(false);
+    expect((await checkIn(marcus, DENVER)).body.alreadyHere).toBe(true);
+    expect((await checkIn(marcus, BOULDER)).body.alreadyHere).toBe(false);
+    expect(await present(DENVER)).toBe(12);
   });
 
   it('a pack check-in takes one visit, and a second one on the same day takes none', async () => {

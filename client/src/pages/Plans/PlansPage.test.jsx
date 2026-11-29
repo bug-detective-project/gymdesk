@@ -42,6 +42,8 @@ describe('the Plans screen', () => {
     const dialog = screen.getByRole('dialog', { name: 'Edit plan' });
     expect(within(dialog).getByRole('textbox', { name: 'Name' })).toHaveValue('Annual Unlimited');
     expect(within(dialog).getByRole('combobox', { name: 'Kind' })).toHaveValue('annual');
+    // Thirteen members are on this plan: its kind cannot change under them.
+    expect(within(dialog).getByRole('combobox', { name: 'Kind' })).toBeDisabled();
     expect(within(dialog).getByRole('textbox', { name: 'Monthly price' })).toHaveValue('49.00');
     expect(within(dialog).getByRole('textbox', { name: 'Annual discount (%)' })).toHaveValue('15');
     expect(within(dialog).getByText('Charged $499.80 a year')).toBeInTheDocument();

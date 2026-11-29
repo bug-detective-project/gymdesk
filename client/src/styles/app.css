@@ -764,3 +764,13 @@ tbody tr:hover {
     font-size: 24px;
   }
 }
+
+/* A long e-mail or name wraps inside its place instead of widening the screen. */
+.person,
+.person > span,
+.kv dd,
+.list li > span,
+td {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

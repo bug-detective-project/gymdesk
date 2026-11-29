@@ -57,7 +57,8 @@ export function CheckInPage() {
         return;
       }
       const result = await dispatch(checkIn({ facts: member, locationId }));
-      if (checkIn.fulfilled.match(result)) {
+      // Someone who had not left this gym yet is let in again without counting twice.
+      if (checkIn.fulfilled.match(result) && !result.payload.alreadyHere) {
         entered({ name: `${member.firstName} ${member.lastName}`, plan: member.plan.name });
       }
     },
@@ -147,7 +148,7 @@ export function CheckInPage() {
             </p>
           )}
 
-          {facts && today && <Verdict facts={facts} verdict={verdictFor(facts, today)} busy={saving} onCheckIn={() => void letIn(facts)} onCheckOut={() => void out(facts)} />}
+          {facts && today && <Verdict facts={facts} verdict={verdictFor(facts, today)} here={facts.openVisitLocationId === locationId} busy={saving} onCheckIn={() => void letIn(facts)} onCheckOut={() => void out(facts)} />}
 
           {status === 'ready' && !facts && found.length > 1 && (
             <section className="card">

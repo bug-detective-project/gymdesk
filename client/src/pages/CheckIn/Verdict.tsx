@@ -7,13 +7,15 @@ import type { Facts, Verdict as Answer } from './types.ts';
 interface Props {
   facts: Facts;
   verdict: Answer;
+  /** The member is in this gym now: the visit of today is open here. */
+  here: boolean;
   busy: boolean;
   onCheckIn: () => void;
   onCheckOut: () => void;
 }
 
 /** The answer of the turnstile for one member: green or red, why, and what the desk can do next. */
-export function Verdict({ facts, verdict, busy, onCheckIn, onCheckOut }: Props) {
+export function Verdict({ facts, verdict, here, busy, onCheckIn, onCheckOut }: Props) {
   const visits = facts.visitsLast30Days === 1 ? '1 visit' : `${facts.visitsLast30Days} visits`;
   return (
     <section className={verdict.allowed ? 'result' : 'result denied'} aria-label="Answer" aria-live="polite">
@@ -31,13 +33,13 @@ export function Verdict({ facts, verdict, busy, onCheckIn, onCheckOut }: Props) 
           {verdict.detail} Member since {longDay(facts.joinedOn)} · {visits} in the last 30 days.
         </p>
         <div className="actions">
-          {verdict.allowed && facts.openVisitId === null && (
+          {verdict.allowed && !here && (
             <button type="button" className="btn primary" disabled={busy} onClick={onCheckIn}>
               <Icon name="login" />
               Check in
             </button>
           )}
-          {facts.openVisitId !== null && (
+          {here && (
             <button type="button" className="btn" disabled={busy} onClick={onCheckOut}>
               <Icon name="logout" />
               Check out

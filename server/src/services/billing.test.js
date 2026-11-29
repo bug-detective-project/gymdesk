@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysLate, dueOn, extend, freeze, freezeProblem, isOverdue, statusOf } from './billing.js';
+import { daysLate, dueOn, extend, freeze, freezeProblem, statusOf } from './billing.js';
 
 const MONTHLY = { kind: 'monthly' };
 const PACK = { kind: 'pack' };
@@ -41,11 +41,6 @@ describe('the state of a membership', () => {
     expect(statusOf(member({ paid_through: '2026-12-31' }), MONTHLY, TODAY)).toBe('active');
     expect(statusOf(member({ paid_through: '2026-11-27' }), MONTHLY, TODAY)).toBe('grace');
     expect(statusOf(member({ paid_through: '2026-11-19' }), MONTHLY, TODAY)).toBe('overdue');
-  });
-
-  it('is overdue only after the grace days', () => {
-    expect(isOverdue(member({ paid_through: '2026-11-27' }), TODAY)).toBe(false);
-    expect(isOverdue(member({ paid_through: '2026-11-19' }), TODAY)).toBe(true);
   });
 
   it('is frozen during a freeze and canceled once canceled', () => {

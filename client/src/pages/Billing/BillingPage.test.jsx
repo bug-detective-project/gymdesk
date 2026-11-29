@@ -47,6 +47,14 @@ describe('the Billing screen', () => {
     expect(api.sent('GET /api/billing/dues').at(-1).query.get('status')).toBe('overdue');
   });
 
+  it('finds a member typed without the accent', async () => {
+    const { user } = await open();
+    await screen.findByRole('link', { name: 'Chloé Martin' });
+    await user.type(screen.getByRole('searchbox', { name: 'Search dues' }), 'chloe');
+    expect(screen.getAllByRole('row').slice(1)).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Chloé Martin' })).toBeInTheDocument();
+  });
+
   it('follows the location chosen in the top bar', async () => {
     const { user, api } = await open();
     await screen.findByRole('link', { name: 'Hannah Kim' });
@@ -83,7 +91,7 @@ describe('the Billing screen', () => {
     await user.click(await screen.findByRole('button', { name: 'Record $499.80' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await waitFor(() => expect(screen.queryByRole('link', { name: 'Chloé Martin' })).not.toBeInTheDocument());
-    expect(api.sent('POST /api/payments')[0].body).toEqual({ memberId: 6, method: 'cash', paidOn: '2026-12-03' });
+    expect(api.sent('POST /api/payments')[0].body).toEqual({ memberId: 6, dueOn: '2026-11-24', method: 'cash', paidOn: '2026-12-03' });
   });
 
   it('the Record button is disabled while the payment is being saved', async () => {

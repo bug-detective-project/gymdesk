@@ -145,7 +145,7 @@ export function MemberProfile() {
               Change plan
             </button>
           )}
-          {!canceled && plan.kind !== 'pack' && (
+          {!canceled && plan.kind !== 'pack' && !member.frozenUntil && (
             <button type="button" className="btn" onClick={() => setDialog('freeze')}>
               <Icon name="pause" />
               Freeze

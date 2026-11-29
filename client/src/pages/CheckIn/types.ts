@@ -19,7 +19,9 @@ export interface Facts {
   canceledOn: string | null;
   visitedToday: boolean;
   visitsLast30Days: number;
+  /** The visit of today the member has not left yet, and the gym it is at. */
   openVisitId: number | null;
+  openVisitLocationId: number | null;
 }
 
 export interface Verdict {

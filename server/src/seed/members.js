@@ -34,7 +34,7 @@ export const MEMBERS = [
   { first: 'Avery', last: 'Collins', home: 'fortCollins', plan: 'student', joined: '2024-09-14', through: 11 },
 
   // The three yearly plans the chain no longer sells.
-  { first: 'Walter', last: 'Greene', home: 'denver', plan: 'foundersAnnual', joined: '2021-03-15', through: 12 },
+  { first: 'Walter', last: 'Greene', home: 'denver', plan: 'foundersAnnual', joined: '2021-03-15', through: 45 },
   { first: 'Miriam', last: 'Katz', home: 'boulder', plan: 'foundersAnnual', joined: '2021-05-02', through: 150 },
   { first: 'Deepak', last: 'Nair', home: 'denver', plan: 'corporateAnnual', joined: '2023-01-09', through: 37 },
   { first: 'Yuki', last: 'Tanaka', home: 'fortCollins', plan: 'corporateAnnual', joined: '2023-06-19', through: 198 },

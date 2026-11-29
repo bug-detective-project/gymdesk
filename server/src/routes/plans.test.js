@@ -42,6 +42,17 @@ describe('the plans of the chain', () => {
     expect(pack.body.fields).toEqual({ visits: 'Enter how many visits the pack has' });
   });
 
+  it('refuses to change the kind of a plan that has members', async () => {
+    const pack = (await api.get('/api/plans')).body.plans[3];
+    const answer = await api.put(`/api/plans/${pack.id}`, { name: pack.name, kind: 'monthly', priceCents: pack.priceCents, description: pack.description });
+    expect(answer.status).toBe(422);
+    expect(answer.body.fields).toEqual({ kind: 'A plan that has members keeps its kind' });
+    // The same kind written another way is not a change.
+    const same = await api.put(`/api/plans/${pack.id}`, { name: pack.name, kind: ' Pack ', priceCents: pack.priceCents, visits: 10, validMonths: 6, description: pack.description });
+    expect(same.status).toBe(200);
+    expect((await api.get('/api/billing/summary')).status).toBe(200);
+  });
+
   it('archives and restores a plan, keeping its members', async () => {
     const archived = await api.post('/api/plans/2/archive');
     expect(archived.status).toBe(200);

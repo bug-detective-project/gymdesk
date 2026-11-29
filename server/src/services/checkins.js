@@ -18,13 +18,13 @@ function fold(text) {
     .replace(/[^a-z0-9]/g, '');
 }
 
-/** The visits of a member that still have no check-out, and the days the member came lately. */
+/** The visit of today the member has not left yet, and the days the member came lately. */
 async function recentVisits(memberId, today) {
   const knex = getKnex();
-  const open = await knex('visits').where({ member_id: memberId }).whereNull('checked_out_at').orderBy('checked_in_at', 'desc').first('id');
+  const open = await knex('visits').where({ member_id: memberId, day: today }).whereNull('checked_out_at').orderBy('checked_in_at', 'desc').first('id', 'loc_id');
   const visitedToday = await knex('visits').where({ member_id: memberId, day: today }).first('id');
   const last30 = await knex('visits').where({ member_id: memberId }).where('day', '>', addDays(today, -30)).countDistinct({ days: 'day' }).first();
-  return { openVisitId: open?.id ?? null, visitedToday: Boolean(visitedToday), visitsLast30Days: Number(last30.days) };
+  return { openVisitId: open?.id ?? null, openVisitLocationId: open?.loc_id ?? null, visitedToday: Boolean(visitedToday), visitsLast30Days: Number(last30.days) };
 }
 
 /** What the check-in screen needs to know about a member to give its answer. */
@@ -87,7 +87,7 @@ export async function checkIn(memberId, locationId, today) {
   }
   const plan = planOf(row);
   const moment = now();
-  const { visitedToday } = await recentVisits(row.id, today);
+  const { visitedToday, openVisitLocationId } = await recentVisits(row.id, today);
   const access = accessFor(row, plan, { today, visitedToday });
   if (!access.allowed) {
     await knex('denied_checkins').insert({ member_id: row.id, loc_id: location.id, reason: access.reason, at: moment });
@@ -100,7 +100,8 @@ export async function checkIn(memberId, locationId, today) {
       await trx('members').where({ id: row.id }).decrement('visits_left', 1);
     }
     const [visit] = await trx('visits').insert({ member_id: row.id, loc_id: location.id, checked_in_at: moment, day: today }).returning('*');
-    return { visit: toVisit(visit), visitsLeft: takesVisit ? row.visits_left - 1 : row.visits_left };
+    // alreadyHere: the member had not left this gym yet, so nobody new came in.
+    return { visit: toVisit(visit), visitsLeft: takesVisit ? row.visits_left - 1 : row.visits_left, alreadyHere: openVisitLocationId === location.id };
   });
 }
 

@@ -47,6 +47,12 @@ export async function savePlan(input, id) {
   return saved ? findPlan(saved.id) : undefined;
 }
 
+/** Whether any member, canceled ones included, is on this plan: their dues or visits follow its kind. */
+export async function hasMembers(id) {
+  const found = await getKnex()('members').where({ plan_id: id }).first('id');
+  return Boolean(found);
+}
+
 export async function setArchived(id, archived) {
   const knex = getKnex();
   await knex('plans').where({ id }).update({ archived_at: archived ? knex.fn.now() : null });

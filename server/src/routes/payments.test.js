@@ -19,14 +19,14 @@ describe('billing', () => {
       month: '2026-12',
       collectedCents: Number(collected.cents),
       payments: Number(collected.payments),
-      // Fourteen members of Denver LoDo have a due day from today to the end of the month.
-      dueCents: 132160,
-      dueMembers: 14,
+      // Thirteen members of Denver LoDo have a due day from today to the end of the month.
+      dueCents: 102580,
+      dueMembers: 13,
       // Hannah, Chloé, Theo and Renee are past the 7 days of grace.
       overdueCents: 63280,
       overdueMembers: 4,
-      // Walter's and Fiona's annual plans come due in the next 30 days.
-      renewals: 2,
+      // Fiona's annual plan comes due in the next 30 days.
+      renewals: 1,
     });
     expect(body.payments).toBeGreaterThan(0);
   });
@@ -55,7 +55,7 @@ describe('billing', () => {
     const paid = (await api.get('/api/billing/dues?locationId=1&status=paid')).body.dues;
     expect(paid.find((due) => due.name === 'Marcus Bell')).toMatchObject({ status: 'paid', paidOn: '2026-12-01', method: 'card', amountCents: 4900 });
     const due = (await api.get('/api/billing/dues?locationId=1&status=due')).body.dues;
-    expect(due).toHaveLength(14);
+    expect(due).toHaveLength(13);
     expect(due.every((row) => row.status === 'due' && row.daysLate === 0)).toBe(true);
     const all = (await api.get('/api/billing/dues?locationId=1')).body.dues;
     expect(all).toHaveLength(paid.length + due.length + 7);
@@ -63,17 +63,36 @@ describe('billing', () => {
 
   it('recording a payment moves the last paid day and gives access back', async () => {
     const hannah = await api.member('Hannah', 'Kim');
-    const { status, body } = await api.post('/api/payments', { memberId: hannah.id, method: 'cash', paidOn: '2026-12-03' });
+    const { status, body } = await api.post('/api/payments', { memberId: hannah.id, dueOn: '2026-11-20', method: 'cash', paidOn: '2026-12-03' });
     expect(status).toBe(201);
     expect(body.payment).toMatchObject({ ref: 'November', dueOn: '2026-11-20', paidOn: '2026-12-03', method: 'cash', amountCents: 4900 });
     expect(body.member).toMatchObject({ paidThrough: '2026-12-19', status: 'active', dueOn: '2026-12-20' });
   });
 
-  it('refuses a second payment for the same due day with 409', async () => {
+  it('refuses a second payment of a due day that was already paid', async () => {
+    const hannah = await api.member('Hannah', 'Kim');
+    const payment = { memberId: hannah.id, dueOn: '2026-11-20', method: 'cash', paidOn: '2026-12-03' };
+    expect((await api.post('/api/payments', payment)).status).toBe(201);
+    // The same click again: November is paid now, and the next due day is another one.
+    const again = await api.post('/api/payments', payment);
+    expect(again.status).toBe(409);
+    expect(again.body.error).toBe('Hannah Kim already paid what was due on 2026-11-20');
+    expect(await api.member('Hannah', 'Kim')).toMatchObject({ dueOn: '2026-12-20' });
+    expect(await getKnex()('payments').where({ member_id: hannah.id, due_on: '2026-11-20' })).toHaveLength(1);
+  });
+
+  it('asks which due day is being paid', async () => {
+    const hannah = await api.member('Hannah', 'Kim');
+    const answer = await api.post('/api/payments', { memberId: hannah.id, method: 'cash', paidOn: '2026-12-03' });
+    expect(answer.status).toBe(422);
+    expect(answer.body.fields).toEqual({ dueOn: 'Say which due day is being paid' });
+  });
+
+  it('refuses a payment when nothing is due this month', async () => {
     const marcus = await api.member('Marcus', 'Bell');
     const before = Number((await getKnex()('payments').count().first()).count);
     // December is paid, and January is not due this month.
-    const answer = await api.post('/api/payments', { memberId: marcus.id, method: 'card', paidOn: '2026-12-03' });
+    const answer = await api.post('/api/payments', { memberId: marcus.id, dueOn: '2027-01-01', method: 'card', paidOn: '2026-12-03' });
     expect(answer.status).toBe(409);
     expect(answer.body.error).toBe('Marcus Bell has nothing to pay this month');
     expect(Number((await getKnex()('payments').count().first()).count)).toBe(before);
@@ -82,7 +101,7 @@ describe('billing', () => {
 
   it('refuses a method the desk does not take and a day that has not come', async () => {
     const hannah = await api.member('Hannah', 'Kim');
-    const answer = await api.post('/api/payments', { memberId: hannah.id, method: 'check', paidOn: '2026-12-04' });
+    const answer = await api.post('/api/payments', { memberId: hannah.id, dueOn: '2026-11-20', method: 'check', paidOn: '2026-12-04' });
     expect(answer.status).toBe(422);
     expect(answer.body.fields).toEqual({ method: 'Choose card, cash or bank transfer', paidOn: 'The payment day cannot be after today' });
   });
@@ -91,7 +110,7 @@ describe('billing', () => {
     const chloe = await api.member('Chloé', 'Martin');
     const quote = await api.get(`/api/payments/renewal-quote?memberId=${chloe.id}`);
     expect(quote.body).toMatchObject({ name: 'Chloé Martin', plan: 'Annual Unlimited', dueOn: '2026-11-24', dueCents: 49980, paidThrough: '2027-11-23' });
-    const { body } = await api.post('/api/payments', { memberId: chloe.id, method: 'card', paidOn: '2026-12-03' });
+    const { body } = await api.post('/api/payments', { memberId: chloe.id, dueOn: '2026-11-24', method: 'card', paidOn: '2026-12-03' });
     expect(body.payment).toMatchObject({ amountCents: 49980, ref: 'Nov 2026 to Nov 2027' });
     expect(body.member).toMatchObject({ paidThrough: '2027-11-23', status: 'active' });
   });

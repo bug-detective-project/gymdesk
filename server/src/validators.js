@@ -108,6 +108,9 @@ export const paymentConstraints = {
   paidOn: {
     day: { message: '^Enter the payment day as a date' },
   },
+  dueOn: {
+    day: { message: '^Say which due day is being paid' },
+  },
 };
 
 export const freezeConstraints = {

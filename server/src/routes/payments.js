@@ -4,8 +4,7 @@ import { USE_NEW_BILLING } from '../config.js';
 import { amount, toCsv } from '../csv.js';
 import { query, withTransaction } from '../db/pool.js';
 import { ConflictError, UnprocessableError } from '../errors.js';
-import { GRACE_DAYS } from '../services/access.js';
-import { daysLate, dueOn, extend, refFor, statusOf } from '../services/billing.js';
+import { daysLate, dueOn, extend, isOverdue, refFor, statusOf } from '../services/billing.js';
 import { MEMBER_SELECT, findMember, memberOrFail, planOf, toMemberDetail, toPayment } from '../services/members.js';
 import { firstPayment, renewal } from '../services/pricing.js';
 import { check, paymentConstraints } from '../validators.js';
@@ -55,6 +54,7 @@ function loadDues(locationId, day) {
         dueOn: due,
         status: status === 'active' ? 'due' : status,
         daysLate: daysLate(row, day),
+        overdue: isOverdue(row, day),
         amountCents: next.dueCents,
         paidOn: null,
         method: null,
@@ -93,6 +93,12 @@ function loadDues(locationId, day) {
   });
 }
 
+// A due as the API answers it.
+function toDue(due) {
+  const { overdue: _overdue, ...shown } = due;
+  return shown;
+}
+
 function pick(dues, status) {
   if (status === 'paid') {
     return dues.done;
@@ -117,7 +123,7 @@ router.get('/billing/summary', function (req, res, next) {
   loadDues(locationOf(req), day)
     .then(function (dues) {
       const overdue = dues.late.filter(function (due) {
-        return due.daysLate > GRACE_DAYS;
+        return due.overdue;
       });
       const soon = addDays(day, 30);
       const renewals = dues.members.filter(function (row) {
@@ -141,7 +147,7 @@ router.get('/billing/summary', function (req, res, next) {
 router.get('/billing/dues', function (req, res, next) {
   loadDues(locationOf(req), today())
     .then(function (dues) {
-      res.json({ dues: pick(dues, req.query.status) });
+      res.json({ dues: pick(dues, req.query.status).map(toDue) });
     })
     .catch(next);
 });
@@ -212,8 +218,18 @@ router.post('/payments', function (req, res, next) {
         throw new ConflictError('This membership is canceled');
       }
       const next = nextPayment(row, day);
-      if (plan.kind !== 'pack' && next.due > monthOf(day).last) {
-        throw new ConflictError(fullName(row) + ' has nothing to pay this month');
+      if (plan.kind !== 'pack') {
+        // The desk says which due day it is taking the money for: a second click on the same
+        // payment names a day that is paid already.
+        if (!body.dueOn) {
+          throw new UnprocessableError({ dueOn: 'Say which due day is being paid' });
+        }
+        if (body.dueOn < next.due) {
+          throw new ConflictError(fullName(row) + ' already paid what was due on ' + body.dueOn);
+        }
+        if (body.dueOn > next.due || next.due > monthOf(day).last) {
+          throw new ConflictError(fullName(row) + ' has nothing to pay this month');
+        }
       }
       const ref = refFor(plan, next.due || day, next.paidThrough);
       const insert = 'INSERT INTO payments (member_id, plan_id, ref, due_on, paid_on, method, amount_cents) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *';

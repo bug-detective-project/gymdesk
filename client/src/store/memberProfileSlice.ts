@@ -1,7 +1,8 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { ApiError, request } from '../api/request.ts';
 import { memberChanged } from '../redux/actions/memberActions';
-import type { PlanItem, Refusal } from './plansSlice.ts';
+import { selectAllPlans } from './plansSlice.ts';
+import type { PlanItem, Refusal } from './planTypes.ts';
 
 export interface ProfileMember {
   id: number;
@@ -62,7 +63,7 @@ interface ProfileState {
 
 interface ThunkConfig {
   rejectValue: Refusal;
-  state: { plans: { items: PlanItem[] } };
+  state: Parameters<typeof selectAllPlans>[0];
 }
 
 const initialState: ProfileState = { current: null, status: 'idle', error: null };
@@ -95,7 +96,7 @@ function change<Input extends { id: number }>(name: string, path: (input: Input)
       const { id: _id, ...body } = input;
       const answer = await request<Changed>(path(input), { method, body });
       dispatch(memberChanged(answer.member));
-      return { ...answer, plan: getState().plans.items.find((plan) => plan.id === answer.member.plan.id) };
+      return { ...answer, plan: selectAllPlans(getState()).find((plan) => plan.id === answer.member.plan.id) };
     } catch (error) {
       return rejectWithValue(refusalOf(error));
     }

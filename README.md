@@ -19,13 +19,13 @@ npm run dev
 
 Other commands:
 
-| Command                                 | What it does                                                                                                                           |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm test`                              | Runs the tests of the server and of the client. The server's tests use a database of their own, `gymdesk_test`, on the same PostgreSQL |
-| `npm run db:reset`                      | Brings the sample chain back, from the first migration                                                                                 |
-| `npm run db:migrate`                    | Applies the migrations that are new and keeps the data                                                                                 |
-| `npm run lint` and `npm run format`     | ESLint checks and formats the JavaScript and TypeScript files; Prettier formats everything else                                        |
-| `npm run typecheck` and `npm run build` | Checks the types of the client and builds it                                                                                           |
+| Command                                 | What it does                                                                                                                                                                         |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm test`                              | Runs the tests of the server and of the client. The server's tests use a database of their own, `gymdesk_test`, on the same PostgreSQL                                               |
+| `npm run db:reset`                      | Brings the sample chain back, from the first migration                                                                                                                               |
+| `npm run db:migrate`                    | Applies the migrations that are new and keeps the data                                                                                                                               |
+| `npm run lint` and `npm run format`     | `lint` checks the JavaScript and TypeScript files with ESLint and the types of the client (`npm run lint:fix` fixes what ESLint can); `format` formats everything else with Prettier |
+| `npm run typecheck` and `npm run build` | Checks the types of the client and builds it                                                                                                                                         |
 
 ### The day of the gyms
 
@@ -35,7 +35,7 @@ Due days, the days of grace, freezes and the validity of a pack are counted in d
 GYMDESK_TODAY=2026-12-03 npm run dev
 ```
 
-Without it the app uses the real day. The sample data is always written around the day it is created on, so `npm run db:reset` gives the same chain on any date: Marcus Bell is paid until the end of the month, Hannah Kim is 13 days late, Luis Herrera has no visits left in his pack.
+Without it the app uses the real day. The sample data is always written around the day it is created on, so `npm run db:reset` gives the same chain on any date: Marcus Bell is paid four weeks ahead, Hannah Kim is 13 days late, Luis Herrera has no visits left in his pack.
 
 ## Looking at the data
 
@@ -55,7 +55,7 @@ psql "$DATABASE_URL"
 Two things about this database are worth knowing before you query it:
 
 - **Money is whole cents** everywhere: 4900 is $49.00. Only a screen writes dollars.
-- **The database sorts text in `C` order**, the way the production server was created years ago: capital letters come before small ones, and letters with an accent after both. A query that shows names to a person has to say how to sort them.
+- **The database sorts text in `C` order**, the way the production server was created years ago: capital letters come before small ones, and letters with an accent after both.
 
 ## How it is organized
 

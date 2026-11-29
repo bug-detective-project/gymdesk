@@ -34,12 +34,12 @@ class RecordPayment extends React.Component {
 
   onSubmit(event) {
     event.preventDefault();
-    if (this.state.saving) {
+    if (this.state.saving || !this.state.quote) {
       return;
     }
     this.setState({ saving: true, error: null });
     this.props
-      .onRecord({ memberId: this.props.memberId, method: this.state.method, paidOn: this.state.paidOn })
+      .onRecord({ memberId: this.props.memberId, dueOn: this.state.quote.dueOn || undefined, method: this.state.method, paidOn: this.state.paidOn })
       .then(() => {
         this.props.onClose();
       })

@@ -3,7 +3,7 @@ import { addDays } from '../clock.js';
 import { getKnex } from '../db/knex.js';
 import { ConflictError, NotFoundError, UnprocessableError } from '../errors.js';
 import { daysLate, dueOn, freeze, freezeProblem, refFor, statusOf } from './billing.js';
-import { findPlan, toPlan } from './plans.js';
+import { findPlan, getPlan, toPlan } from './plans.js';
 import { changePlan, renewal } from './pricing.js';
 
 /** A member with the plan beside it and the moment of the last visit: what every list and profile starts from. */
@@ -101,7 +101,7 @@ export async function newKeyTag() {
 export async function loadProfile(id, today) {
   const knex = getKnex();
   const row = await memberOrFail(id);
-  const plan = planOf(row);
+  const plan = await getPlan(row.id);
   const payments = await knex('payments').where({ member_id: row.id }).orderBy('due_on', 'desc').limit(12);
   const visits = await knex('visits')
     .join('locations', 'locations.id', 'visits.loc_id')
@@ -178,6 +178,16 @@ export async function freezeMembership(id, from, until, today) {
   const row = await memberOrFail(id);
   if (planOf(row).kind === 'pack' || row.canceled_on) {
     throw new ConflictError('Only a monthly or annual membership can be frozen');
+  }
+  if (row.frozen_until && row.frozen_until >= today) {
+    throw new ConflictError('This membership is already frozen');
+  }
+  // A freeze moves the last paid day: on a late membership it would hide the debt.
+  if (daysLate(row, today) > 0) {
+    throw new ConflictError('A membership with a payment late cannot be frozen');
+  }
+  if (from < today) {
+    throw new UnprocessableError({ from: 'A freeze starts today or later' });
   }
   const problem = freezeProblem(from, until);
   if (problem) {

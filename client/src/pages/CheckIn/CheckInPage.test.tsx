@@ -1,10 +1,13 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { FACTS, NOW, refusal } from '../../test/mockApi.ts';
 import type { MockRequest } from '../../test/mockApi.ts';
 import { renderApp } from '../../test/renderApp';
 
 describe('the Check-in screen', () => {
+  /** Who the mocked server already let in during a test. */
+  const seen = new Set<number>();
+  beforeEach(() => seen.clear());
   const everyone = Object.values(FACTS);
   const lookup = (request: MockRequest) => {
     const q = (request.query.get('q') ?? '').toLowerCase();
@@ -12,7 +15,7 @@ describe('the Check-in screen', () => {
   };
   const visit = (request: MockRequest) => {
     const { memberId, locationId } = request.body as { memberId: number; locationId: number };
-    return new Response(JSON.stringify({ visit: { id: 500 + memberId, memberId, locationId, day: '2026-12-03', checkedInAt: '2026-12-04T00:42:00.000Z', checkedOutAt: null }, visitsLeft: null }), { status: 201 });
+    return new Response(JSON.stringify({ visit: { id: 500 + memberId, memberId, locationId, day: '2026-12-03', checkedInAt: '2026-12-04T00:42:00.000Z', checkedOutAt: null }, visitsLeft: null, alreadyHere: seen.has(memberId) || !seen.add(memberId) }), { status: 201 });
   };
   const open = (path = '/', routes = {}, location: number | 'all' = 1) =>
     renderApp(path, { location, routes: { 'GET /api/checkins/lookup': lookup, 'GET /api/checkins/now': NOW, 'POST /api/checkins': visit, ...routes } });
@@ -105,6 +108,25 @@ describe('the Check-in screen', () => {
     await screen.findByText('Grace Okafor is in.');
     expect(present()).toBe('39');
     expect(api.sent('POST /api/checkins')).toHaveLength(2);
+  });
+
+  it('scanning a member who is already in does not count the member twice', async () => {
+    const { user, api } = await open();
+    await waitFor(() => expect(present()).toBe('37'));
+    await user.keyboard('TG-204817{Enter}');
+    await waitFor(() => expect(present()).toBe('38'));
+    await user.keyboard('TG-204817{Enter}');
+    await waitFor(() => expect(api.sent('POST /api/checkins')).toHaveLength(2));
+    await screen.findByText('Marcus Bell is in.');
+    expect(present()).toBe('38');
+    expect(within(answer()).getByRole('button', { name: 'Check out' })).toBeInTheDocument();
+  });
+
+  it('offers the check-out only for a visit open at this location', async () => {
+    await open('/?q=TG-204817', { 'GET /api/checkins/lookup': { members: [{ ...FACTS.marcus, visitedToday: true, openVisitId: 90, openVisitLocationId: 2 }] } });
+    await screen.findByRole('heading', { name: 'Marcus Bell' });
+    expect(within(answer()).queryByRole('button', { name: 'Check out' })).not.toBeInTheDocument();
+    expect(within(answer()).getByRole('button', { name: 'Check in' })).toBeInTheDocument();
   });
 
   it('a scanned tag of a member who may not come in checks nobody in', async () => {
