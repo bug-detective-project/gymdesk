@@ -6,6 +6,8 @@ import { LOCATIONS } from './plans.js';
 import { createRandom } from './random.js';
 
 const HISTORY_DAYS = 60;
+/** The months before those sixty days, back to a year ago, so the report of the year has every month. */
+const YEAR_DAYS = 365;
 /** How many members are in each gym right now, and how many already came and left today. */
 const TODAY_AT = { denver: { present: 12, left: 6 }, boulder: { present: 7, left: 5 }, fortCollins: { present: 5, left: 4 } };
 /** Check-ins bunch up before work and after it. */
@@ -24,7 +26,7 @@ export function buildHistory(members, today, moment) {
   const payments = [];
   for (const member of members) {
     const random = createRandom(7000 + member.id);
-    visits.push(...pastVisits(member, today, random));
+    visits.push(...olderVisits(member, today), ...pastVisits(member, today, random));
     payments.push(...paymentsOf(member, today, random));
   }
   visits.push(...visitsOfToday(members, today, moment));
@@ -59,10 +61,36 @@ function pastVisits(member, today, random) {
   return [...offsets].sort((a, b) => a - b).map((offset) => pastVisit(member, elsewhere.get(offset) ?? home, today, offset, random));
 }
 
+/**
+ * The visits of the rest of the year, before the last sixty days. They draw from a random stream of
+ * their own, so the sixty days, the payments and every number the tests pin stay as they were.
+ */
+function olderVisits(member, today) {
+  const { spec, plan } = member;
+  if (plan.kind === 'pack') {
+    return [];
+  }
+  const random = createRandom(9000 + member.id);
+  const rate = 0.15 + random.next() * 0.4;
+  const last = lastDayIn(spec);
+  const visits = [];
+  for (let offset = -(YEAR_DAYS - 1); offset < -HISTORY_DAYS && offset <= last; offset += 1) {
+    if (addDays(today, offset) >= spec.joined && random.next() < rate) {
+      visits.push(pastVisit(member, locationId(spec.home), today, offset, random));
+    }
+  }
+  return visits;
+}
+
+/** The last past day a monthly or annual member could have come: before the debt, the freeze, or the last visit known. */
+function lastDayIn(spec) {
+  return Math.min(-1, spec.lastVisit ?? -1, spec.through, spec.frozenFrom === undefined ? -1 : spec.frozenFrom - 1);
+}
+
 /** The past days a monthly or annual member came: only while the plan gave access. */
 function unlimitedOffsets(spec, today, random) {
   const rate = 0.15 + random.next() * 0.4;
-  const last = Math.min(-1, spec.lastVisit ?? -1, spec.through, spec.frozenFrom === undefined ? -1 : spec.frozenFrom - 1);
+  const last = lastDayIn(spec);
   const offsets = [];
   for (let offset = -HISTORY_DAYS; offset <= last; offset += 1) {
     if (addDays(today, offset) >= spec.joined && random.next() < rate) {
