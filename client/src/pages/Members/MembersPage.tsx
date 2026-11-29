@@ -23,6 +23,12 @@ const SORT_TEXT: any = { name: 'last name', last_visit: 'last visit' };
 /** The order a column starts in, and how the footer says the other one. */
 const FIRST_DIR: any = { name: 'asc', last_visit: 'desc' };
 const TURNED_TEXT: any = { name: ', Z to A', last_visit: ', oldest first' };
+const SORT_CHOICES = [
+  { value: 'name asc', label: 'Last name, A to Z' },
+  { value: 'name desc', label: 'Last name, Z to A' },
+  { value: 'last_visit desc', label: 'Last visit, newest first' },
+  { value: 'last_visit asc', label: 'Last visit, oldest first' },
+];
 
 function planText(member: Member) {
   return member.plan.kind === 'pack' ? `${member.plan.name} · ${member.visitsLeft} left` : member.plan.name;
@@ -66,6 +72,11 @@ export function MembersPage() {
   const sortBy = (sort: string) => {
     setPage(0);
     dispatch(fetchMembers(sort, sort === members.sort ? (dir === 'asc' ? 'desc' : 'asc') : FIRST_DIR[sort]));
+  };
+  const sortTo = (choice: string) => {
+    const [sort, to] = choice.split(' ');
+    setPage(0);
+    dispatch(fetchMembers(sort, to));
   };
   const ariaSort = (sort: string) => (members.sort === sort ? (dir === 'asc' ? 'ascending' : 'descending') : undefined);
   const sortedText = SORT_TEXT[members.sort] + (dir === FIRST_DIR[members.sort] ? '' : TURNED_TEXT[members.sort]);
@@ -118,6 +129,16 @@ export function MembersPage() {
                 {plans.map((plan: any) => (
                   <option key={plan.id} value={plan.id}>
                     {plan.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="pick sortpick">
+              <span className="sr">Sort</span>
+              <select aria-label="Sort" value={`${members.sort} ${dir}`} disabled={members.loading} onChange={(event: any) => sortTo(event.target.value)}>
+                {SORT_CHOICES.map((choice) => (
+                  <option key={choice.value} value={choice.value}>
+                    {choice.label}
                   </option>
                 ))}
               </select>

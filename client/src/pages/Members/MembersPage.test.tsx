@@ -91,6 +91,19 @@ describe('the Members screen', () => {
     expect(header('Member')).toHaveAttribute('aria-sort', 'descending');
   });
 
+  it('sorts from a list too, for the cards of a narrow screen', async () => {
+    const { user, api } = await open();
+    await screen.findByRole('link', { name: 'Marcus Bell' });
+    const sort = screen.getByRole('combobox', { name: 'Sort' });
+    expect(sort).toHaveDisplayValue('Last name, A to Z');
+    await user.selectOptions(sort, 'Last visit, oldest first');
+    await waitFor(() => expect(api.sent('GET /api/members')).toHaveLength(2));
+    const asked = api.sent('GET /api/members').at(-1) as MockRequest;
+    expect([asked.query.get('sort'), asked.query.get('dir')]).toEqual(['last_visit', 'asc']);
+    expect(await screen.findByText('12 members · sorted by last visit, oldest first')).toBeInTheDocument();
+    expect(sort).toHaveDisplayValue('Last visit, oldest first');
+  });
+
   it('lists the members whose home is the chosen location, and every member for all locations', async () => {
     const { user } = await open(MEMBERS, {}, 2);
     await screen.findByRole('link', { name: 'Grace Okafor' });
