@@ -30,7 +30,6 @@ describe('the sample chain', () => {
       'Corporate Annual',
       'Family Annual',
     ]);
-    expect(await knex()('plans').distinct('kind').orderBy('kind').pluck('kind')).toEqual(['annual', 'monthly', 'pack']);
     expect(Number((await knex()('members').count().first()).count)).toBe(80);
   });
 

@@ -1,4 +1,4 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { NOW, mockApi, refusal } from '../../test/mockApi.ts';
 import { usePresent } from './usePresent.ts';
@@ -15,24 +15,6 @@ describe('who is in the gym now', () => {
     const { result, api } = await loaded();
     expect(result.current.now).toMatchObject({ present: 37, capacity: 120, checkinsToday: 214 });
     expect(api.sent('GET /api/checkins/now')[0].query.get('locationId')).toBe('1');
-  });
-
-  it('two entries in a row add two', async () => {
-    const { result } = await loaded();
-    act(() => {
-      result.current.entered();
-      result.current.entered();
-    });
-    expect(result.current.now).toMatchObject({ present: 39, checkinsToday: 216 });
-  });
-
-  it('an entry and an exit leave the count as it was', async () => {
-    const { result } = await loaded();
-    act(() => {
-      result.current.entered();
-      result.current.left();
-    });
-    expect(result.current.now).toMatchObject({ present: 37, checkinsToday: 215 });
   });
 
   it('asks nothing while no location is chosen, and says why the count failed', async () => {

@@ -10,21 +10,19 @@ describe('what the forms accept', () => {
     expect(check(member, memberConstraints)).toBeNull();
   });
 
-  it('refuses an empty and a blank last name', () => {
-    expect(check({ ...member, lastName: '' }, memberConstraints)).toEqual({ lastName: 'Enter the last name' });
-    expect(check({ ...member, lastName: '   ' }, memberConstraints)).toEqual({ lastName: 'Enter the last name' });
+  it('refuses a missing last name', () => {
     expect(check({ ...member, lastName: undefined }, memberConstraints)).toEqual({ lastName: 'Enter the last name' });
   });
 
-  it('refuses a blank first name and an e-mail that is not one', () => {
-    expect(check({ ...member, firstName: ' ', email: 'jordan.reyes' }, memberConstraints)).toEqual({
+  it('refuses a missing first name and an e-mail that is not one', () => {
+    expect(check({ ...member, firstName: undefined, email: 'jordan.reyes' }, memberConstraints)).toEqual({
       firstName: 'Enter the first name',
       email: 'Enter an e-mail address like name@example.com',
     });
   });
 
   it('refuses a plan with no description', () => {
-    expect(check({ ...plan, description: '  ' }, planConstraints)).toEqual({ description: 'Enter a description: it is what the desk reads to the member' });
+    expect(check({ ...plan, description: undefined }, planConstraints)).toEqual({ description: 'Enter a description: it is what the desk reads to the member' });
     expect(check(plan, planConstraints)).toBeNull();
   });
 

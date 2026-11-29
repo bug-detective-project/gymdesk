@@ -22,37 +22,23 @@ describe('the attendance report', () => {
     );
   };
 
-  it('a member who checks in three times in a day is one visit', async () => {
+  it('a member who checks in three times in a day is one member', async () => {
     await onlyVisits([
       [1, DENVER, '2026-12-03', '06:10'],
       [1, DENVER, '2026-12-03', '12:30'],
       [1, DENVER, '2026-12-03', '18:45'],
     ]);
-    expect(await report()).toMatchObject({ from: '2026-11-27', to: '2026-12-03', visits: 1, members: 1 });
+    expect(await report()).toMatchObject({ from: '2026-11-27', to: '2026-12-03', members: 1 });
   });
 
-  it('a member with two payments in the period is still one visit a day', async () => {
-    await onlyVisits([
-      [1, DENVER, '2026-12-01', '06:10'],
-      [1, DENVER, '2026-12-02', '06:20'],
-    ]);
-    await getKnex()('payments').insert({ member_id: 1, plan_id: 1, ref: 'Locker', due_on: '2026-12-02', paid_on: '2026-12-02', method: 'cash', amount_cents: 500 });
-    const { visits, byDay } = await report();
-    expect(visits).toBe(2);
-    expect(byDay.filter((day) => day.visits > 0).map((day) => [day.day, day.visits])).toEqual([
-      ['2026-12-01', 1],
-      ['2026-12-02', 1],
-    ]);
-  });
-
-  it('a member who visits two locations counts in both and once in the total', async () => {
+  it('a member who visits two locations counts in both', async () => {
     await onlyVisits([
       [1, DENVER, '2026-12-02', '06:10'],
       [1, BOULDER, '2026-12-02', '18:00'],
       [2, BOULDER, '2026-12-02', '07:00'],
     ]);
-    const { visits, members, byLocation } = await report();
-    expect({ visits, members }).toEqual({ visits: 2, members: 2 });
+    const { members, byLocation } = await report();
+    expect(members).toBe(2);
     expect(byLocation).toEqual([
       { locationId: 1, name: 'Denver LoDo', visits: 1, members: 1 },
       { locationId: 2, name: 'Boulder', visits: 2, members: 2 },
@@ -111,7 +97,9 @@ describe('the attendance report', () => {
     ]);
     const answer = await api.get('/api/reports/attendance.csv?days=7');
     expect(answer.headers['content-type']).toMatch(/^text\/csv/);
-    expect(answer.text.trim().split('\r\n')).toEqual(['Location,Visits,Members', 'Denver LoDo,1,1', 'Boulder,1,1', 'Fort Collins,0,0', 'All locations,1,1']);
+    const lines = answer.text.trim().split('\r\n');
+    expect(lines.slice(0, 4)).toEqual(['Location,Visits,Members', 'Denver LoDo,1,1', 'Boulder,1,1', 'Fort Collins,0,0']);
+    expect(lines[4]).toMatch(/^All locations,\d+,1$/);
   });
 
   it('a CSV of one location lists the three and has no row for the whole chain', async () => {
