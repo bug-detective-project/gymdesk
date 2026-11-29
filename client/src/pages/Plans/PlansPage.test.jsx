@@ -44,10 +44,10 @@ describe('the Plans screen', () => {
     expect(within(dialog).getByRole('combobox', { name: 'Kind' })).toHaveValue('annual');
     // Thirteen members are on this plan: its kind cannot change under them.
     expect(within(dialog).getByRole('combobox', { name: 'Kind' })).toBeDisabled();
-    expect(within(dialog).getByRole('textbox', { name: 'Monthly price' })).toHaveValue('49.00');
+    expect(within(dialog).getByRole('textbox', { name: 'Monthly price' })).toHaveValue('$49.00');
     expect(within(dialog).getByRole('textbox', { name: 'Annual discount (%)' })).toHaveValue('15');
     expect(within(dialog).getByText('Charged $499.80 a year')).toBeInTheDocument();
-    expect(within(dialog).getByRole('textbox', { name: 'Visits in the pack' })).toBeDisabled();
+    expect(within(dialog).queryByRole('textbox', { name: 'Visits in the pack' })).not.toBeInTheDocument();
   });
 
   it('saves a change of price and shows it on the card', async () => {
@@ -56,11 +56,46 @@ describe('the Plans screen', () => {
     await user.click(within(card('Monthly Unlimited')).getByRole('button', { name: 'Edit' }));
     const price = screen.getByRole('textbox', { name: 'Price' });
     await user.clear(price);
-    await user.type(price, '52');
+    await user.type(price, '5200');
     await user.click(screen.getByRole('button', { name: 'Save plan' }));
     expect(await screen.findByText('$52.00')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(api.sent('PUT /api/plans/1')[0].body).toMatchObject({ name: 'Monthly Unlimited', kind: 'monthly', priceCents: 5200 });
+  });
+
+  it('shows the discount only for an annual plan and the visits only for a pack', async () => {
+    const { user } = await open();
+    await user.click(await screen.findByRole('button', { name: 'New plan' }));
+    const dialog = screen.getByRole('dialog', { name: 'New plan' });
+    const fields = () => within(dialog).getAllByRole('textbox').map((field) => field.getAttribute('name'));
+    expect(fields()).toEqual(['name', 'price', 'description']);
+    await user.selectOptions(within(dialog).getByRole('combobox', { name: 'Kind' }), 'annual');
+    expect(fields()).toEqual(['name', 'price', 'discount', 'description']);
+    await user.selectOptions(within(dialog).getByRole('combobox', { name: 'Kind' }), 'pack');
+    expect(fields()).toEqual(['name', 'price', 'visits', 'validMonths', 'description']);
+  });
+
+  it('masks the price as it is typed: digits only, filled from the cents', async () => {
+    const { user, api } = await open({ 'POST /api/plans': { plan: { ...PLANS[0], id: 99, name: 'Weekend Monthly', priceCents: 123450 } } });
+    await user.click(await screen.findByRole('button', { name: 'New plan' }));
+    const price = screen.getByRole('textbox', { name: 'Price' });
+    expect(price).toHaveAttribute('inputmode', 'numeric');
+    await user.type(price, '4');
+    expect(price).toHaveValue('$0.04');
+    await user.type(price, '9a.,-');
+    expect(price).toHaveValue('$0.49');
+    await user.type(price, '00');
+    expect(price).toHaveValue('$49.00');
+    await user.type(price, '{Backspace}');
+    expect(price).toHaveValue('$4.90');
+    await user.clear(price);
+    expect(price).toHaveValue('');
+    await user.type(price, '123450');
+    expect(price).toHaveValue('$1,234.50');
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Weekend Monthly');
+    await user.type(screen.getByRole('textbox', { name: 'Description' }), 'Saturdays and Sundays');
+    await user.click(screen.getByRole('button', { name: 'Save plan' }));
+    expect(api.sent('POST /api/plans')[0].body).toMatchObject({ name: 'Weekend Monthly', priceCents: 123450 });
   });
 
   it('shows the server\'s error under the description', async () => {
@@ -69,7 +104,7 @@ describe('the Plans screen', () => {
     });
     await user.click(await screen.findByRole('button', { name: 'New plan' }));
     await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Weekend Monthly');
-    await user.type(screen.getByRole('textbox', { name: 'Price' }), '29');
+    await user.type(screen.getByRole('textbox', { name: 'Price' }), '2900');
     await user.click(screen.getByRole('button', { name: 'Save plan' }));
     const description = await screen.findByRole('textbox', { name: 'Description' });
     expect(description).toHaveAttribute('aria-invalid', 'true');

@@ -4,13 +4,15 @@ import { Field } from '../../components/Field';
 import { Icon } from '../../components/Icon';
 import { formatMoney } from '../../utils/format';
 
-function dollars(cents) {
-  return (cents / 100).toFixed(2);
+/** The price as the desk sees it while typing: "$1,234.50", or nothing. */
+function masked(cents) {
+  return cents === null ? '' : formatMoney(cents);
 }
 
-function cents(text) {
-  const number = parseFloat(String(text).replace(/[$,\s]/g, ''));
-  return Number.isNaN(number) ? 0 : Math.round(number * 100);
+/** Only the digits count, and they fill the price from the cents up: 4, 9, 0, 0 is $49.00. */
+function unmasked(text) {
+  const digits = String(text).replace(/\D/g, '').replace(/^0+/, '').slice(0, 9);
+  return digits === '' ? null : Number(digits);
 }
 
 class PlanForm extends React.Component {
@@ -20,7 +22,7 @@ class PlanForm extends React.Component {
     this.state = {
       name: plan ? plan.name : '',
       kind: plan ? plan.kind : 'monthly',
-      price: plan ? dollars(plan.priceCents) : '',
+      priceCents: plan ? plan.priceCents : null,
       discount: plan && plan.kind === 'annual' ? String(plan.discountPercent) : '15',
       visits: plan && plan.visits ? String(plan.visits) : '',
       validMonths: plan && plan.validMonths ? String(plan.validMonths) : '',
@@ -31,10 +33,15 @@ class PlanForm extends React.Component {
     };
     this.onChange = this.onChange.bind(this);
     this.onSubmit = this.onSubmit.bind(this);
+    this.onPrice = this.onPrice.bind(this);
   }
 
   onChange(event) {
     this.setState({ [event.target.name]: event.target.value });
+  }
+
+  onPrice(event) {
+    this.setState({ priceCents: unmasked(event.target.value) });
   }
 
   onSubmit(event) {
@@ -43,7 +50,7 @@ class PlanForm extends React.Component {
     const input = {
       name: state.name,
       kind: state.kind,
-      priceCents: cents(state.price),
+      priceCents: state.priceCents === null ? 0 : state.priceCents,
       description: state.description,
     };
     if (this.props.plan) {
@@ -70,7 +77,7 @@ class PlanForm extends React.Component {
     const pack = state.kind === 'pack';
     const plan = this.props.plan;
     // The yearly price is the server's: it shows while the two numbers it came from are untouched.
-    const untouched = plan && plan.kind === 'annual' && cents(state.price) === plan.priceCents && Number(state.discount) === plan.discountPercent;
+    const untouched = plan && plan.kind === 'annual' && state.priceCents === plan.priceCents && Number(state.discount) === plan.discountPercent;
     const yearlyHint = untouched ? 'Charged ' + formatMoney(plan.annualCents) + ' a year' : 'The yearly price is worked out when the plan is saved';
     return (
       <Dialog title={this.props.plan ? 'Edit plan' : 'New plan'} onClose={this.props.onClose}>
@@ -90,33 +97,34 @@ class PlanForm extends React.Component {
             <option value="annual">Annual</option>
             <option value="pack">Visit pack</option>
           </Field>
-          <Field label={annual ? 'Monthly price' : 'Price'} name="price" inputMode="decimal" value={state.price} onChange={this.onChange} error={state.fields.priceCents} />
           <Field
-            label="Annual discount (%)"
-            name="discount"
+            label={annual ? 'Monthly price' : 'Price'}
+            name="price"
             inputMode="numeric"
-            disabled={!annual}
-            value={annual ? state.discount : ''}
-            onChange={this.onChange}
-            error={state.fields.discountPercent}
-            hint={annual ? yearlyHint : 'Only for an annual plan'}
+            placeholder="$0.00"
+            value={masked(state.priceCents)}
+            onChange={this.onPrice}
+            error={state.fields.priceCents}
           />
-          <Field
-            label="Visits in the pack"
-            name="visits"
-            inputMode="numeric"
-            disabled={!pack}
-            value={pack ? state.visits : ''}
-            onChange={this.onChange}
-            error={state.fields.visits}
-            hint={pack ? undefined : 'Only for a visit pack'}
-          />
+          {annual && (
+            <Field
+              label="Annual discount (%)"
+              name="discount"
+              inputMode="numeric"
+              value={state.discount}
+              onChange={this.onChange}
+              error={state.fields.discountPercent}
+              hint={yearlyHint}
+            />
+          )}
+          {pack && (
+            <Field label="Visits in the pack" name="visits" inputMode="numeric" value={state.visits} onChange={this.onChange} error={state.fields.visits} />
+          )}
           {pack && (
             <Field
               label="Valid for (months)"
               name="validMonths"
               inputMode="numeric"
-              wide
               value={state.validMonths}
               onChange={this.onChange}
               error={state.fields.validMonths}
