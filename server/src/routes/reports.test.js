@@ -113,4 +113,13 @@ describe('the attendance report', () => {
     expect(answer.headers['content-type']).toMatch(/^text\/csv/);
     expect(answer.text.trim().split('\r\n')).toEqual(['Location,Visits,Members', 'Denver LoDo,1,1', 'Boulder,1,1', 'Fort Collins,0,0', 'All locations,1,1']);
   });
+
+  it('a CSV of one location lists the three and has no row for the whole chain', async () => {
+    await onlyVisits([
+      [1, DENVER, '2026-12-02', '06:10'],
+      [1, BOULDER, '2026-12-02', '18:00'],
+    ]);
+    const answer = await api.get('/api/reports/attendance.csv?days=7&locationId=2');
+    expect(answer.text.trim().split('\r\n')).toEqual(['Location,Visits,Members', 'Denver LoDo,1,1', 'Boulder,1,1', 'Fort Collins,0,0']);
+  });
 });

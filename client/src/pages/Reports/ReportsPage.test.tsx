@@ -45,6 +45,15 @@ describe('the attendance report', () => {
     expect(within(table).getAllByRole('row').slice(1).map((row) => row.textContent)).toEqual(['Denver LoDo1,904468', 'Boulder1,377352', 'Fort Collins1,037291', 'All locations4,3181,092']);
   });
 
+  it('with one location chosen, the table marks its row and has no total of the chain', async () => {
+    await open({}, 2);
+    const table = (await screen.findByRole('columnheader', { name: 'Location' })).closest('table')!;
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(rows.map((row) => within(row).getAllByRole('cell')[0].textContent)).toEqual(['Denver LoDo', 'Boulder', 'Fort Collins']);
+    expect(rows[1]).toHaveAttribute('aria-current', 'true');
+    expect(rows[0]).not.toHaveAttribute('aria-current');
+  });
+
   it('the Export link points at the CSV of the report', async () => {
     const { user } = await open({}, 2);
     await screen.findByText('412 check-ins in the period');

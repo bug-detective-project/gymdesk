@@ -265,6 +265,10 @@ input.input {
   flex-wrap: wrap;
   align-items: center;
 }
+/* The headers of the table sort it; the cards of a narrow screen have this list instead. */
+.toolbar .sortpick {
+  display: none;
+}
 .search {
   position: relative;
   flex: 1 1 240px;

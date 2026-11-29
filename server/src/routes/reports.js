@@ -20,12 +20,14 @@ router.get('/reports/attendance', async (req, res) => {
 });
 
 router.get('/reports/attendance.csv', async (req, res) => {
-  const report = await attendance(periodOf(req.query), today());
+  const period = periodOf(req.query);
+  const report = await attendance(period, today());
   const rows = report.byLocation.map((row) => [row.name, row.visits, row.members]);
   res
     .type('text/csv')
     .attachment('attendance.csv')
-    .send(toCsv(['Location', 'Visits', 'Members'], [...rows, ['All locations', report.visits, report.members]]));
+    // The totals of the report are the chain's only when no location was asked for.
+    .send(toCsv(['Location', 'Visits', 'Members'], period.locationId ? rows : [...rows, ['All locations', report.visits, report.members]]));
 });
 
 export default router;

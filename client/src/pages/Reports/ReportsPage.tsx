@@ -152,7 +152,7 @@ export function ReportsPage() {
                 </thead>
                 <tbody>
                   {report.byLocation.map((row: any) => (
-                    <tr key={row.locationId}>
+                    <tr key={row.locationId} className={row.locationId === locationId ? 'current' : undefined} aria-current={row.locationId === locationId ? true : undefined}>
                       <td>
                         <b>{row.name}</b>
                       </td>
@@ -160,17 +160,20 @@ export function ReportsPage() {
                       <td className="right num">{count(row.members)}</td>
                     </tr>
                   ))}
-                  <tr>
-                    <td>
-                      <b>{place}</b>
-                    </td>
-                    <td className="right num">
-                      <b>{count(report.visits)}</b>
-                    </td>
-                    <td className="right num">
-                      <b>{count(report.members)}</b>
-                    </td>
-                  </tr>
+                  {/* The total of the chain is in the report only when it is about the whole chain. */}
+                  {locationId === 'all' && (
+                    <tr>
+                      <td>
+                        <b>All locations</b>
+                      </td>
+                      <td className="right num">
+                        <b>{count(report.visits)}</b>
+                      </td>
+                      <td className="right num">
+                        <b>{count(report.members)}</b>
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
               <div className="body">
