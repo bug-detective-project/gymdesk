@@ -1,0 +1,13 @@
+diff --git a/server/src/routes/members.js b/server/src/routes/members.js
+index f59e114..34c6c5c 100644
+--- a/server/src/routes/members.js
++++ b/server/src/routes/members.js
+@@ -25,7 +25,7 @@ const router = Router();
+ 
+ const ORDER_BY = {
+   name: function (dir) {
+-    return 'm.last_name COLLATE "en-US-x-icu" ' + dir + ', m.first_name COLLATE "en-US-x-icu" ' + dir;
++    return 'm.last_name ' + dir + ', m.first_name ' + dir;
+   },
+   last_visit: function (dir) {
+     return 'last_visit ' + dir + ' NULLS LAST, m.id';

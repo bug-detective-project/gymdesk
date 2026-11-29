@@ -74,6 +74,10 @@
       "back-4": {
         "subject": "Novo ticket: GD-204",
         "body": "A Carmen conferiu a frequência da semana à mão e achou alunos contados duas vezes no mesmo dia. O Tom decidiu o horário de Boulder com esses números.\n\nDescubra onde uma visita vira duas."
+      },
+      "back-6": {
+        "subject": "Novo ticket: GD-206",
+        "body": "A Nadia acha Álvarez, de la Cruz e van der Berg na última página de Members. O desenvolvedor que escreveu a lista diz que no computador dele está certo.\n\nDescubra o que o computador dele tem que o nosso não tem."
       }
     },
     "completion": {

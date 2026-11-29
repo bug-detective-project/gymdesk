@@ -1,0 +1,7 @@
+{
+  "hints": [
+    "The order comes from the server: the screen shows the list as it arrives. Find the query behind `GET /api/members?sort=name` and ask yourself who decides how two texts compare there. Then ask the database how it was created: `psql \"$DATABASE_URL\" -c 'show lc_collate'`.",
+    "`ORDER BY m.last_name` in `server/src/routes/members.js` uses the collation of the database. This one was created with `C`, which compares bytes: uppercase before lowercase, and letters with accents after `z`. The comment above the query says the database sorts the names, which is true, and is the problem. On a database created with an English locale the same query gives the order the developer saw.",
+    "Say in the query how names are compared, so it no longer depends on how the database was created: `ORDER BY m.last_name COLLATE \"en-US-x-icu\" ASC, m.first_name COLLATE \"en-US-x-icu\" ASC` (the ICU collations come with PostgreSQL; `select collname from pg_collation where collname like 'en-US%'` lists them). Keep the direction for Z to A, and leave the sort by last visit as it is."
+  ]
+}
