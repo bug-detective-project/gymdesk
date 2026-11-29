@@ -50,6 +50,10 @@
       "front-2": {
         "subject": "New ticket: GD-102",
         "body": "Nadia let Luis Herrera's tag through on a green answer this morning, and then the check-in failed: his pack is empty. The server was right; the screen was not.\n\nFind out why the screen said yes."
+      },
+      "front-3": {
+        "subject": "New ticket: GD-103",
+        "body": "Nadia counted more than 40 people on the floor at 6 PM while the Check-in screen said 31. Members are getting in; the count is not keeping up when they arrive together.\n\nFind out where the count loses them."
       }
     },
     "completion": {

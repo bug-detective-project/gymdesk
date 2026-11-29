@@ -1,0 +1,169 @@
+diff --git a/client/src/pages/CheckIn/CheckInPage.tsx b/client/src/pages/CheckIn/CheckInPage.tsx
+index 61435d5..a5c1a15 100644
+--- a/client/src/pages/CheckIn/CheckInPage.tsx
++++ b/client/src/pages/CheckIn/CheckInPage.tsx
+@@ -88,8 +88,7 @@ export function CheckInPage() {
+     },
+     [dispatch, today, letIn],
+   );
+-  // The reader waits for the day and the count of the gym: an answer needs both.
+-  useScanner((tag) => void onScan(tag), today !== null && now !== null);
++  useScanner((tag) => void onScan(tag));
+ 
+   if (locationId === 'all') {
+     return (
+diff --git a/client/src/pages/CheckIn/twoScans.test.tsx b/client/src/pages/CheckIn/twoScans.test.tsx
+new file mode 100644
+index 0000000..c7b744c
+--- /dev/null
++++ b/client/src/pages/CheckIn/twoScans.test.tsx
+@@ -0,0 +1,62 @@
++import { act, renderHook, screen, waitFor, within } from '@testing-library/react';
++import userEvent from '@testing-library/user-event';
++import { describe, expect, it, vi } from 'vitest';
++import { FACTS, NOW, mockApi } from '../../test/mockApi.ts';
++import type { MockRequest } from '../../test/mockApi.ts';
++import { renderApp } from '../../test/renderApp';
++import { usePresent } from './usePresent.ts';
++import { useScanner } from './useScanner.ts';
++
++describe('two members at the turnstile, one right after the other', () => {
++  const loaded = async () => {
++    mockApi({ 'GET /api/checkins/now': NOW });
++    const hook = renderHook(() => usePresent(1));
++    await waitFor(() => expect(hook.result.current.now).not.toBeNull());
++    return hook;
++  };
++
++  it('two entries in a row add two to the count', async () => {
++    const { result } = await loaded();
++    act(() => {
++      result.current.entered();
++      result.current.entered();
++    });
++    expect(result.current.now).toMatchObject({ present: 39, checkinsToday: 216 });
++  });
++
++  it('an entry and an exit in a row leave the count as it was', async () => {
++    const { result } = await loaded();
++    act(() => {
++      result.current.entered();
++      result.current.left();
++    });
++    expect(result.current.now).toMatchObject({ present: 37, checkinsToday: 215 });
++  });
++
++  it('the reader always calls the newest callback the screen gave it', async () => {
++    const first = vi.fn();
++    const second = vi.fn();
++    const { rerender } = renderHook(({ onScan }) => useScanner(onScan), { initialProps: { onScan: first } });
++    rerender({ onScan: second });
++    await userEvent.setup().keyboard('TG-300002{Enter}');
++    expect(first).not.toHaveBeenCalled();
++    expect(second).toHaveBeenCalledWith('TG-300002');
++  });
++
++  it('the screen counts two tags read in a row as two members in', async () => {
++    const lookup = (request: MockRequest) => ({ members: Object.values(FACTS).filter((member) => member.keyTag === request.query.get('q')) });
++    const visit = (request: MockRequest) => {
++      const { memberId, locationId } = request.body as { memberId: number; locationId: number };
++      return new Response(JSON.stringify({ visit: { id: 500 + memberId, memberId, locationId, day: '2026-12-03', checkedInAt: '2026-12-04T00:42:00.000Z', checkedOutAt: null }, visitsLeft: null, alreadyHere: false }), { status: 201 });
++    };
++    const { user, api } = await renderApp('/', { location: 1, routes: { 'GET /api/checkins/lookup': lookup, 'GET /api/checkins/now': NOW, 'POST /api/checkins': visit } });
++    const present = () => within(screen.getByRole('region', { name: 'In the gym now' })).getByTestId('present').textContent;
++    await waitFor(() => expect(present()).toBe('37'));
++    await user.keyboard('TG-204817{Enter}');
++    await screen.findByText('Marcus Bell is in.');
++    await user.keyboard('TG-300002{Enter}');
++    await screen.findByText('Grace Okafor is in.');
++    expect(present()).toBe('39');
++    expect(api.sent('POST /api/checkins')).toHaveLength(2);
++  });
++});
+diff --git a/client/src/pages/CheckIn/usePresent.ts b/client/src/pages/CheckIn/usePresent.ts
+index ed77140..b267791 100644
+--- a/client/src/pages/CheckIn/usePresent.ts
++++ b/client/src/pages/CheckIn/usePresent.ts
+@@ -43,20 +43,20 @@ export function usePresent(locationId: LocationChoice) {
+     };
+   }, [locationId, asked]);
+ 
+-  const move = useCallback(
+-    (present: number, checkins: number, who?: Who) => {
+-      if (loaded === null) {
+-        return;
++  // Each change starts from the count as it is at that moment, never from the one a render saw.
++  const move = useCallback((present: number, checkins: number, who?: Who) => {
++    setLoaded((value) => {
++      if (value === null) {
++        return value;
+       }
+       const kind = present > 0 ? 'in' : 'out';
+-      const event: LatestEvent[] = who ? [{ id: `${kind}-local-${loaded.now.latest.length}-${loaded.now.checkinsToday}`, name: who.name, plan: who.plan, kind, at: new Date().toISOString() }] : [];
+-      setLoaded({
+-        ...loaded,
+-        now: { ...loaded.now, present: Math.max(0, loaded.now.present + present), checkinsToday: loaded.now.checkinsToday + checkins, latest: [...event, ...loaded.now.latest].slice(0, LATEST) },
+-      });
+-    },
+-    [loaded],
+-  );
++      const event: LatestEvent[] = who ? [{ id: `${kind}-local-${value.now.latest.length}-${value.now.checkinsToday}`, name: who.name, plan: who.plan, kind, at: new Date().toISOString() }] : [];
++      return {
++        ...value,
++        now: { ...value.now, present: Math.max(0, value.now.present + present), checkinsToday: value.now.checkinsToday + checkins, latest: [...event, ...value.now.latest].slice(0, LATEST) },
++      };
++    });
++  }, []);
+   const entered = useCallback((who?: Who) => move(1, 1, who), [move]);
+   const left = useCallback((who?: Who) => move(-1, 0, who), [move]);
+   const refresh = useCallback(() => setAsked((count) => count + 1), []);
+diff --git a/client/src/pages/CheckIn/useScanner.ts b/client/src/pages/CheckIn/useScanner.ts
+index 9f603a9..f88c492 100644
+--- a/client/src/pages/CheckIn/useScanner.ts
++++ b/client/src/pages/CheckIn/useScanner.ts
+@@ -1,4 +1,4 @@
+-import { useEffect } from 'react';
++import { useEffect, useRef } from 'react';
+ 
+ /** A key tag is at least this long ("TG-204817"). */
+ const SHORTEST_TAG = 6;
+@@ -10,14 +10,15 @@ const typesText = (target: EventTarget | null): boolean =>
+ 
+ /**
+  * Listens to the key tag reader, which behaves like a keyboard: it types the tag fast and ends
+- * with Enter. `onScan` gets each tag read while the focus is not in a field of a form, once
+- * `enabled` (the screen has what it needs to answer).
++ * with Enter. `onScan` gets each tag read while the focus is not in a field of a form.
+  */
+-export function useScanner(onScan: (tag: string) => void, enabled = true): void {
++export function useScanner(onScan: (tag: string) => void): void {
++  const latestRef = useRef(onScan);
++  useEffect(() => {
++    latestRef.current = onScan;
++  }, [onScan]);
++
+   useEffect(() => {
+-    if (!enabled) {
+-      return undefined;
+-    }
+     let typed = '';
+     let lastKeyAt = 0;
+     const onKey = (event: KeyboardEvent) => {
+@@ -34,7 +35,7 @@ export function useScanner(onScan: (tag: string) => void, enabled = true): void
+         typed = '';
+         if (tag.length >= SHORTEST_TAG) {
+           event.preventDefault();
+-          onScan(tag);
++          latestRef.current(tag);
+         }
+         return;
+       }
+@@ -44,7 +45,5 @@ export function useScanner(onScan: (tag: string) => void, enabled = true): void
+     };
+     document.addEventListener('keydown', onKey);
+     return () => document.removeEventListener('keydown', onKey);
+-    // Registered once, when the reader can be answered: a new listener on every render would drop keys.
+-    // eslint-disable-next-line react-hooks/exhaustive-deps
+-  }, [enabled]);
++  }, []);
+ }

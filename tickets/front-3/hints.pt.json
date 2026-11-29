@@ -1,0 +1,7 @@
+{
+  "hints": [
+    "O contador mora num hook da tela Check-in, não na store. Duas coisas participam quando uma etiqueta é lida: o hook que escuta o leitor e o hook que guarda o contador. Veja qual versão das funções da tela cada um guarda.",
+    "O `useScanner` (em `client/src/pages/CheckIn/useScanner.ts`) acrescenta o ouvinte uma vez, quando fica habilitado, e esse ouvinte continua chamando o `onScan` que recebeu naquele momento. Esse `onScan` chama o `entered` daquela mesma renderização. No `usePresent.ts`, o `entered` monta o contador novo a partir de `loaded`, o valor capturado quando a função foi criada: `loaded.now.present + 1`. Toda etiqueta lida grava o mesmo \"primeiro contador + 1\".",
+    "Conserte as duas metades. No `usePresent.ts`, calcule cada mudança a partir do estado como ele está agora: `setLoaded((value) => value === null ? value : { ...value, now: { ...value.now, present: value.now.present + present, ... } })`, e o `move` não precisa de dependência. No `useScanner.ts`, guarde o `onScan` mais novo numa ref (`latestRef.current = onScan` num efeito) e chame `latestRef.current(tag)` no ouvinte, para registrar o ouvinte uma vez sem ele ficar velho."
+  ]
+}

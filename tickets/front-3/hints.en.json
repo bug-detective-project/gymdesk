@@ -1,0 +1,7 @@
+{
+  "hints": [
+    "The count lives in a hook of the Check-in screen, not in the store. Two things take part when a tag is read: the hook that listens to the reader and the hook that keeps the count. Look at which version of the screen's functions each one holds on to.",
+    "`useScanner` (in `client/src/pages/CheckIn/useScanner.ts`) adds its listener once, when it becomes enabled, and that listener keeps calling the `onScan` it got at that moment. That `onScan` calls the `entered` of that same render. In `usePresent.ts`, `entered` builds the new count from `loaded`, the value captured when the function was made: `loaded.now.present + 1`. Every tag read writes the same \"first count + 1\".",
+    "Fix both halves. In `usePresent.ts`, compute each change from the state as it is right now: `setLoaded((value) => value === null ? value : { ...value, now: { ...value.now, present: value.now.present + present, ... } })`, so `move` needs no dependency. In `useScanner.ts`, keep the newest `onScan` in a ref (`latestRef.current = onScan` in an effect) and call `latestRef.current(tag)` from the listener, so the listener can be registered once without going stale."
+  ]
+}

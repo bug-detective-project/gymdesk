@@ -1,0 +1,101 @@
+diff --git a/client/src/pages/CheckIn/CheckInPage.tsx b/client/src/pages/CheckIn/CheckInPage.tsx
+index a5c1a15..61435d5 100644
+--- a/client/src/pages/CheckIn/CheckInPage.tsx
++++ b/client/src/pages/CheckIn/CheckInPage.tsx
+@@ -88,7 +88,8 @@ export function CheckInPage() {
+     },
+     [dispatch, today, letIn],
+   );
+-  useScanner((tag) => void onScan(tag));
++  // The reader waits for the day and the count of the gym: an answer needs both.
++  useScanner((tag) => void onScan(tag), today !== null && now !== null);
+ 
+   if (locationId === 'all') {
+     return (
+diff --git a/client/src/pages/CheckIn/usePresent.ts b/client/src/pages/CheckIn/usePresent.ts
+index b267791..ed77140 100644
+--- a/client/src/pages/CheckIn/usePresent.ts
++++ b/client/src/pages/CheckIn/usePresent.ts
+@@ -43,20 +43,20 @@ export function usePresent(locationId: LocationChoice) {
+     };
+   }, [locationId, asked]);
+ 
+-  // Each change starts from the count as it is at that moment, never from the one a render saw.
+-  const move = useCallback((present: number, checkins: number, who?: Who) => {
+-    setLoaded((value) => {
+-      if (value === null) {
+-        return value;
++  const move = useCallback(
++    (present: number, checkins: number, who?: Who) => {
++      if (loaded === null) {
++        return;
+       }
+       const kind = present > 0 ? 'in' : 'out';
+-      const event: LatestEvent[] = who ? [{ id: `${kind}-local-${value.now.latest.length}-${value.now.checkinsToday}`, name: who.name, plan: who.plan, kind, at: new Date().toISOString() }] : [];
+-      return {
+-        ...value,
+-        now: { ...value.now, present: Math.max(0, value.now.present + present), checkinsToday: value.now.checkinsToday + checkins, latest: [...event, ...value.now.latest].slice(0, LATEST) },
+-      };
+-    });
+-  }, []);
++      const event: LatestEvent[] = who ? [{ id: `${kind}-local-${loaded.now.latest.length}-${loaded.now.checkinsToday}`, name: who.name, plan: who.plan, kind, at: new Date().toISOString() }] : [];
++      setLoaded({
++        ...loaded,
++        now: { ...loaded.now, present: Math.max(0, loaded.now.present + present), checkinsToday: loaded.now.checkinsToday + checkins, latest: [...event, ...loaded.now.latest].slice(0, LATEST) },
++      });
++    },
++    [loaded],
++  );
+   const entered = useCallback((who?: Who) => move(1, 1, who), [move]);
+   const left = useCallback((who?: Who) => move(-1, 0, who), [move]);
+   const refresh = useCallback(() => setAsked((count) => count + 1), []);
+diff --git a/client/src/pages/CheckIn/useScanner.ts b/client/src/pages/CheckIn/useScanner.ts
+index f88c492..9f603a9 100644
+--- a/client/src/pages/CheckIn/useScanner.ts
++++ b/client/src/pages/CheckIn/useScanner.ts
+@@ -1,4 +1,4 @@
+-import { useEffect, useRef } from 'react';
++import { useEffect } from 'react';
+ 
+ /** A key tag is at least this long ("TG-204817"). */
+ const SHORTEST_TAG = 6;
+@@ -10,15 +10,14 @@ const typesText = (target: EventTarget | null): boolean =>
+ 
+ /**
+  * Listens to the key tag reader, which behaves like a keyboard: it types the tag fast and ends
+- * with Enter. `onScan` gets each tag read while the focus is not in a field of a form.
++ * with Enter. `onScan` gets each tag read while the focus is not in a field of a form, once
++ * `enabled` (the screen has what it needs to answer).
+  */
+-export function useScanner(onScan: (tag: string) => void): void {
+-  const latestRef = useRef(onScan);
+-  useEffect(() => {
+-    latestRef.current = onScan;
+-  }, [onScan]);
+-
++export function useScanner(onScan: (tag: string) => void, enabled = true): void {
+   useEffect(() => {
++    if (!enabled) {
++      return undefined;
++    }
+     let typed = '';
+     let lastKeyAt = 0;
+     const onKey = (event: KeyboardEvent) => {
+@@ -35,7 +34,7 @@ export function useScanner(onScan: (tag: string) => void): void {
+         typed = '';
+         if (tag.length >= SHORTEST_TAG) {
+           event.preventDefault();
+-          latestRef.current(tag);
++          onScan(tag);
+         }
+         return;
+       }
+@@ -45,5 +44,7 @@ export function useScanner(onScan: (tag: string) => void): void {
+     };
+     document.addEventListener('keydown', onKey);
+     return () => document.removeEventListener('keydown', onKey);
+-  }, []);
++    // Registered once, when the reader can be answered: a new listener on every render would drop keys.
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [enabled]);
+ }

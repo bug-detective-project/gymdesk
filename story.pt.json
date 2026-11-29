@@ -50,6 +50,10 @@
       "front-2": {
         "subject": "Novo ticket: GD-102",
         "body": "A Nadia viu uma resposta verde para a etiqueta do Luis Herrera hoje de manhã, e depois o check-in falhou: o pacote dele está vazio. O servidor estava certo; a tela, não.\n\nDescubra por que a tela disse sim."
+      },
+      "front-3": {
+        "subject": "Novo ticket: GD-103",
+        "body": "A Nadia contou mais de 40 pessoas no salão às 18h, e a tela Check-in dizia 31. Os alunos estão entrando; o contador não acompanha quando eles chegam juntos.\n\nDescubra onde o contador perde esses alunos."
       }
     },
     "completion": {
