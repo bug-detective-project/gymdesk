@@ -30,7 +30,7 @@ function statusBadge(due) {
 class BillingPage extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { status: 'all', search: '', paying: props.payFor || null, locations: [], today: null };
+    this.state = { status: 'all', search: '', paying: props.payFor || null, locations: [], today: null, todayError: null };
     this.onRecord = this.onRecord.bind(this);
   }
 
@@ -48,7 +48,11 @@ class BillingPage extends React.Component {
           this.setState({ today: answer.today });
         }
       })
-      .catch(function () {});
+      .catch((error) => {
+        if (this.mounted) {
+          this.setState({ todayError: 'The day of the gyms could not be loaded: ' + error.message });
+        }
+      });
   }
 
   componentDidUpdate(prevProps, prevState) {
@@ -101,10 +105,10 @@ class BillingPage extends React.Component {
           </div>
         </div>
 
-        {error && (
+        {(error || this.state.todayError) && (
           <p className="note danger" role="alert">
             <Icon name="alert" />
-            {error}
+            {error || this.state.todayError}
           </p>
         )}
 

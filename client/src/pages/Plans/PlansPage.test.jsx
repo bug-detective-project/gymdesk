@@ -88,6 +88,26 @@ describe('the Plans screen', () => {
     expect(await within(card('Annual Unlimited')).findByText('Archived')).toBeInTheDocument();
   });
 
+  it('says so when a plan cannot be archived, and keeps asking', async () => {
+    const { user } = await open({ 'POST /api/plans/2/archive': () => refusal(500, 'Something went wrong on the server') });
+    await screen.findByRole('heading', { name: 'Annual Unlimited' });
+    await user.click(within(card('Annual Unlimited')).getByRole('button', { name: 'Archive Annual Unlimited' }));
+    const dialog = screen.getByRole('dialog', { name: 'Archive the plan?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Archive plan' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Something went wrong on the server');
+    expect(screen.getByRole('dialog', { name: 'Archive the plan?' })).toBeInTheDocument();
+  });
+
+  it('shows the yearly price the server worked out, and says so once the price is being changed', async () => {
+    const { user } = await open();
+    await screen.findByRole('heading', { name: 'Annual Unlimited' });
+    await user.click(within(card('Annual Unlimited')).getByRole('button', { name: 'Edit' }));
+    expect(screen.getByText('Charged $499.80 a year')).toBeInTheDocument();
+    await user.type(screen.getByRole('textbox', { name: 'Monthly price' }), '9');
+    expect(screen.queryByText('Charged $499.80 a year')).not.toBeInTheDocument();
+    expect(screen.getByText('The yearly price is worked out when the plan is saved')).toBeInTheDocument();
+  });
+
   it('says so when the plans cannot be loaded', async () => {
     await open({ 'GET /api/plans': () => refusal(500, 'Something went wrong on the server') });
     expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong on the server');

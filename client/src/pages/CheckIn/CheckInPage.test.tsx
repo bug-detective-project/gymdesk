@@ -78,7 +78,7 @@ describe('the Check-in screen', () => {
     await waitFor(() => expect(present()).toBe('37'));
     expect(screen.getByRole('region', { name: 'In the gym now' })).toHaveTextContent('of 120');
     expect(screen.getByText('214')).toBeInTheDocument();
-    expect(screen.getByText('9 denied')).toBeInTheDocument();
+    expect(screen.getByText('9 denied · busiest hour 6 to 7 AM')).toBeInTheDocument();
     expect(screen.getByText('4 payments overdue')).toBeInTheDocument();
     expect(screen.getByText('2 packs with 1 visit left')).toBeInTheDocument();
     const latest = screen.getByRole('list', { name: 'Latest at this location' });
@@ -147,6 +147,11 @@ describe('the Check-in screen', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('The server refused the check-in: Payment overdue since 2026-11-20');
     expect(answer()).toHaveTextContent('Allowed');
     expect(present()).toBe('37');
+  });
+
+  it('says so when the day of the gyms cannot be loaded', async () => {
+    await open('/?q=TG-204817', { 'GET /api/today': () => refusal(500, 'Something went wrong on the server') });
+    expect(await screen.findByText('The day of the gyms could not be loaded: Something went wrong on the server')).toBeInTheDocument();
   });
 
   it('asks for a location when the top bar shows all of them', async () => {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
-import { request } from '../../api/request.ts';
+import { ApiError, request } from '../../api/request.ts';
 import { Icon } from '../../components/Icon.tsx';
 import { checkIn, checkOut, cleared, lookup, memberPicked } from '../../store/checkinSlice.ts';
 import { useAppDispatch, useAppSelector } from '../../store/hooks.ts';
@@ -28,16 +28,24 @@ export function CheckInPage() {
   const [text, setText] = useState(asked);
   const [today, setToday] = useState<string | null>(null);
   const [places, setPlaces] = useState<Place[]>([]);
+  const [dayError, setDayError] = useState<string | null>(null);
   const { now, error: nowError, entered, left } = usePresent(locationId);
 
   useEffect(() => {
     let current = true;
-    void Promise.all([request<{ today: string }>('/api/today'), request<{ locations: Place[] }>('/api/locations')]).then(([day, answer]) => {
-      if (current) {
-        setToday(day.today);
-        setPlaces(answer.locations);
-      }
-    });
+    Promise.all([request<{ today: string }>('/api/today'), request<{ locations: Place[] }>('/api/locations')])
+      .then(([day, answer]) => {
+        if (current) {
+          setToday(day.today);
+          setPlaces(answer.locations);
+        }
+      })
+      .catch((failure: unknown) => {
+        // Without the day there is no answer to give: say so instead of showing nothing.
+        if (current) {
+          setDayError(`The day of the gyms could not be loaded: ${failure instanceof ApiError ? failure.message : 'the server could not be reached'}`);
+        }
+      });
     return () => {
       current = false;
     };
@@ -141,10 +149,10 @@ export function CheckInPage() {
               {notice}
             </p>
           )}
-          {error && (
+          {(error ?? dayError) && (
             <p className="note danger" role="alert">
               <Icon name="alert" />
-              {error}
+              {error ?? dayError}
             </p>
           )}
 

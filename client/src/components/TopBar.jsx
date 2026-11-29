@@ -8,7 +8,7 @@ import { Icon } from './Icon';
 class TopBar extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { locations: [], today: null };
+    this.state = { locations: [], today: null, todayFailed: false };
     this.onLocation = this.onLocation.bind(this);
   }
 
@@ -25,7 +25,11 @@ class TopBar extends React.Component {
           this.setState({ today: answer.today });
         }
       })
-      .catch(function () {});
+      .catch(() => {
+        if (this.mounted) {
+          this.setState({ todayFailed: true });
+        }
+      });
   }
 
   componentWillUnmount() {
@@ -60,6 +64,7 @@ class TopBar extends React.Component {
         </label>
         <span className="topbar__spacer" />
         {this.state.today && <span className="topbar__today">{formatLongDay(this.state.today)}</span>}
+        {this.state.todayFailed && <span className="topbar__today">Day unavailable</span>}
         <span className="topbar__who">
           <span className="avatar" aria-hidden="true">
             NB

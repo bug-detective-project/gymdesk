@@ -68,7 +68,10 @@ class PlanForm extends React.Component {
     const state = this.state;
     const annual = state.kind === 'annual';
     const pack = state.kind === 'pack';
-    const yearly = Math.round((12 * cents(state.price) * (100 - Number(state.discount || 0))) / 100);
+    const plan = this.props.plan;
+    // The yearly price is the server's: it shows while the two numbers it came from are untouched.
+    const untouched = plan && plan.kind === 'annual' && cents(state.price) === plan.priceCents && Number(state.discount) === plan.discountPercent;
+    const yearlyHint = untouched ? 'Charged ' + formatMoney(plan.annualCents) + ' a year' : 'The yearly price is worked out when the plan is saved';
     return (
       <Dialog title={this.props.plan ? 'Edit plan' : 'New plan'} onClose={this.props.onClose}>
         <form className="form" onSubmit={this.onSubmit} noValidate>
@@ -96,7 +99,7 @@ class PlanForm extends React.Component {
             value={annual ? state.discount : ''}
             onChange={this.onChange}
             error={state.fields.discountPercent}
-            hint={annual ? 'Charged ' + formatMoney(yearly) + ' a year' : 'Only for an annual plan'}
+            hint={annual ? yearlyHint : 'Only for an annual plan'}
           />
           <Field
             label="Visits in the pack"

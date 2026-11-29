@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { refusal } from '../test/mockApi.ts';
 import { renderApp } from '../test/renderApp';
 
 describe('the sidebar and the top bar', () => {
@@ -34,6 +35,11 @@ describe('the sidebar and the top bar', () => {
     await user.click(screen.getByRole('button', { name: 'Menu' }));
     await user.click(screen.getByRole('link', { name: 'Billing' }));
     expect(screen.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('says the day is unknown when the server does not give it', async () => {
+    await renderApp('/', { routes: { 'GET /api/today': () => refusal(500, 'Something went wrong on the server') } });
+    expect(await screen.findByText('Day unavailable')).toBeInTheDocument();
   });
 
   it('shows the day of the gyms and lets the desk choose the location', async () => {

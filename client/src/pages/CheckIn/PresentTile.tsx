@@ -1,8 +1,7 @@
 import { Link } from 'react-router';
 import { Icon } from '../../components/Icon.tsx';
+import { hourRange, plural } from '../../utils/text.ts';
 import type { LocationNow } from './types.ts';
-
-const plural = (count: number, one: string, many: string) => (count === 1 ? `1 ${one}` : `${count} ${many}`);
 
 /** How full the gym is now, what the turnstile did today and what needs the desk. */
 export function PresentTile({ now, locationName }: { now: LocationNow; locationName: string }) {
@@ -30,7 +29,9 @@ export function PresentTile({ now, locationName }: { now: LocationNow; locationN
           Check-ins today
         </p>
         <p className="v num">{now.checkinsToday}</p>
-        <p className="d">{now.deniedToday} denied</p>
+        <p className="d">
+          {now.deniedToday} denied{now.busiestHour ? ` · busiest hour ${hourRange(now.busiestHour.hour)}` : ''}
+        </p>
       </section>
       <section className="card">
         <header>

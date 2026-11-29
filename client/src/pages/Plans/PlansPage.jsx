@@ -70,7 +70,7 @@ class PlansPage extends React.Component {
   constructor(props) {
     super(props);
     // editing: a plan, 'new' or null; archiving: the plan the desk was asked about, or null
-    this.state = { editing: null, archiving: null };
+    this.state = { editing: null, archiving: null, archiveError: null };
     this.onSave = this.onSave.bind(this);
     this.onArchive = this.onArchive.bind(this);
   }
@@ -93,14 +93,19 @@ class PlansPage extends React.Component {
 
   onArchive() {
     const plan = this.state.archiving;
-    this.props.archivePlan(plan.id).then(() => {
+    this.setState({ archiveError: null });
+    this.props.archivePlan(plan.id).then((action) => {
+      if (action.error) {
+        this.setState({ archiveError: (action.payload && action.payload.message) || 'The plan could not be archived' });
+        return;
+      }
       this.setState({ archiving: null });
     });
   }
 
   render() {
     const { onSale, archived, status, error } = this.props;
-    const { editing, archiving } = this.state;
+    const { editing, archiving, archiveError } = this.state;
     return (
       <>
         <div className="head">
@@ -144,12 +149,18 @@ class PlansPage extends React.Component {
             cancel="Keep selling it"
             icon="archive"
             onConfirm={this.onArchive}
-            onClose={() => this.setState({ archiving: null })}
+            onClose={() => this.setState({ archiving: null, archiveError: null })}
           >
             <p>
               An archived plan cannot be sold any more. The <b>{archiving.members === 1 ? '1 member' : archiving.members + ' members'}</b> who have {archiving.name} keep it until they change plans,
               and it can be restored later.
             </p>
+            {archiveError && (
+              <p className="note danger" role="alert">
+                <Icon name="alert" />
+                {archiveError}
+              </p>
+            )}
           </ConfirmDialog>
         )}
       </>

@@ -1,8 +1,10 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { ApiError, request } from '../api/request.ts';
+import { request } from '../api/request.ts';
 import { memberChanged } from '../redux/actions/memberActions';
 import { selectAllPlans } from './plansSlice.ts';
-import type { PlanItem, Refusal } from './planTypes.ts';
+import type { PlanItem } from './planTypes.ts';
+import { refusalOf } from './refusal.ts';
+import type { Refusal } from './refusal.ts';
 
 export interface ProfileMember {
   id: number;
@@ -25,6 +27,7 @@ export interface ProfileMember {
   frozenFrom: string | null;
   frozenUntil: string | null;
   canceledOn: string | null;
+  cancelReason: string | null;
   emergencyContact: string | null;
 }
 
@@ -67,9 +70,6 @@ interface ThunkConfig {
 }
 
 const initialState: ProfileState = { current: null, status: 'idle', error: null };
-
-const refusalOf = (error: unknown): Refusal =>
-  error instanceof ApiError ? { message: error.message, fields: error.fields } : { message: 'The server could not be reached', fields: {} };
 
 export const loadProfile = createAsyncThunk<Profile, number, ThunkConfig>('memberProfile/load', async (id, { rejectWithValue }) => {
   try {

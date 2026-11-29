@@ -11,6 +11,7 @@ import { loadProfile, saveContact } from '../../store/memberProfileSlice.ts';
 import type { Location } from '../../types.ts';
 import { formatDay, formatDayTime, formatTime } from '../../utils/format';
 import { formatMoney } from '../../utils/money.ts';
+import { stayText } from '../../utils/text.ts';
 import { CancelMembership } from './CancelMembership.tsx';
 import { ChangePlan } from './ChangePlan.tsx';
 import { Freeze } from './Freeze.tsx';
@@ -30,7 +31,7 @@ function stay(visit: any) {
     return <Badge tone="ok">In the gym</Badge>;
   }
   const minutes = Math.round((Date.parse(visit.checkedOutAt) - Date.parse(visit.checkedInAt)) / 60000);
-  return <span className="muted small">{minutes >= 60 ? `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} min` : `${minutes} min`}</span>;
+  return <span className="muted small">{stayText(minutes)}</span>;
 }
 
 function EditContact({ member, onClose }: any) {
@@ -44,16 +45,20 @@ function EditContact({ member, onClose }: any) {
     emergencyContact: member.emergencyContact ?? '',
   });
   const [fields, setFields] = useState<any>({});
+  const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const field = (name: keyof typeof values) => ({ name, value: values[name], error: fields[name], onChange: (event: any) => setValues({ ...values, [name]: event.target.value }) });
 
   const save = async (event: any) => {
     event.preventDefault();
     setSaving(true);
+    setError(null);
     const result = await dispatch(saveContact({ id: member.id, ...values }));
     if (saveContact.rejected.match(result)) {
+      const refused = (result.payload as any)?.fields ?? {};
       setSaving(false);
-      setFields((result.payload as any)?.fields ?? {});
+      setFields(refused);
+      setError(Object.keys(refused).length > 0 ? null : ((result.payload as any)?.message ?? 'The contact could not be saved'));
       return;
     }
     onClose();
@@ -68,6 +73,12 @@ function EditContact({ member, onClose }: any) {
         <Field label="Phone" {...field('phone')} />
         <Field label="Birthday" type="date" {...field('birthday')} />
         <Field label="Emergency contact" wide {...field('emergencyContact')} />
+        {error && (
+          <p className="note danger wide" role="alert">
+            <Icon name="alert" />
+            {error}
+          </p>
+        )}
         <div className="actions wide" style={{ justifyContent: 'flex-end' }}>
           <button type="button" className="btn" onClick={onClose}>
             Cancel
@@ -273,6 +284,14 @@ export function MemberProfile() {
                   <>
                     <dt>Frozen until</dt>
                     <dd className="num">{formatDay(member.frozenUntil)}</dd>
+                  </>
+                )}
+                {member.canceledOn && (
+                  <>
+                    <dt>Canceled on</dt>
+                    <dd className="num">{formatDay(member.canceledOn)}</dd>
+                    <dt>Reason given</dt>
+                    <dd>{member.cancelReason ?? 'None'}</dd>
                   </>
                 )}
                 <dt>Home location</dt>

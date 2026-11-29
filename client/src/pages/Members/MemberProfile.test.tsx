@@ -73,7 +73,7 @@ describe('the profile of a member', () => {
   });
 
   it('asks before canceling and says until when the access lasts', async () => {
-    const canceled = { ...MARCUS_PROFILE.member, status: 'canceled', canceledOn: '2026-12-03' };
+    const canceled = { ...MARCUS_PROFILE.member, status: 'canceled', canceledOn: '2026-12-03', cancelReason: 'Moving away' };
     const { user, api } = await open({ 'POST /api/members/1/cancel': { member: canceled } });
     await user.click(await screen.findByRole('button', { name: 'Cancel membership' }));
     const dialog = screen.getByRole('dialog', { name: 'Cancel the membership?' });
@@ -81,6 +81,7 @@ describe('the profile of a member', () => {
     expect(api.sent('POST /api/members/1/cancel')).toHaveLength(0);
     await user.click(within(dialog).getByRole('button', { name: 'Cancel membership' }));
     expect(await screen.findByText('Canceled')).toBeInTheDocument();
+    expect(screen.getByText('Moving away')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cancel membership' })).not.toBeInTheDocument();
   });
 
@@ -96,6 +97,14 @@ describe('the profile of a member', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(screen.getByText('(303) 555-0150')).toBeInTheDocument();
     expect(api.sent('PUT /api/members/1')[0].body).toMatchObject({ firstName: 'Marcus', lastName: 'Bell', phone: '(303) 555-0150' });
+  });
+
+  it('says so when the contact cannot be saved', async () => {
+    const { user } = await open({ 'PUT /api/members/1': () => refusal(409, 'A member already has this e-mail') });
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
+    const dialog = screen.getByRole('dialog', { name: 'Edit contact' });
+    await user.click(within(dialog).getByRole('button', { name: 'Save contact' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('A member already has this e-mail');
   });
 
   it('shows the error when the profile cannot be loaded', async () => {

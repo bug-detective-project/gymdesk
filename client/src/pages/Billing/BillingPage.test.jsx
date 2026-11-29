@@ -109,6 +109,11 @@ describe('the Billing screen', () => {
     expect(record).toBeEnabled();
   });
 
+  it('says so when the day of the gyms cannot be loaded', async () => {
+    await open({ 'GET /api/today': () => refusal(500, 'Something went wrong on the server') });
+    expect(await screen.findByText('The day of the gyms could not be loaded: Something went wrong on the server')).toBeInTheDocument();
+  });
+
   it('the Export link points at the CSV of the dues', async () => {
     const { user } = await open();
     await screen.findByRole('link', { name: 'Hannah Kim' });

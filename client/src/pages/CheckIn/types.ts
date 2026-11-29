@@ -44,6 +44,8 @@ export interface LocationNow {
   capacity: number;
   checkinsToday: number;
   deniedToday: number;
+  /** The hour of today with the most check-ins so far, or null before the first one. */
+  busiestHour: { hour: number; checkins: number } | null;
   attention: { overdueDeniedToday: number; packsWithOneVisit: number };
   latest: LatestEvent[];
 }

@@ -29,9 +29,3 @@ export interface PlanInput {
   validMonths?: number | null;
   description: string;
 }
-
-/** Why the server refused: the message, and the fields of the form it points at. */
-export interface Refusal {
-  message: string;
-  fields: Record<string, string>;
-}

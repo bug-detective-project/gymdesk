@@ -10,10 +10,13 @@ import { MembersPage } from './pages/Members/MembersPage';
 import PlansPage from './pages/Plans/PlansPage';
 import { ReportsPage } from './pages/Reports/ReportsPage';
 
-function Soon(props) {
+function NotFound() {
   return (
     <div className="head">
-      <h1>{props.title}</h1>
+      <div>
+        <h1>Not found</h1>
+        <p>There is no screen at this address.</p>
+      </div>
     </div>
   );
 }
@@ -81,7 +84,7 @@ function App() {
             <Route path="/plans" element={<PlansPage />} />
             <Route path="/billing" element={<BillingRoute />} />
             <Route path="/reports" element={<ReportsPage />} />
-            <Route path="*" element={<Soon title="Not found" />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
       </div>

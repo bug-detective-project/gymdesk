@@ -1,0 +1,17 @@
+/** "1 visit", "13 days": a count with the word in the right number. */
+export function plural(count: number, one: string, many: string): string {
+  return count === 1 ? `1 ${one}` : `${count} ${many}`;
+}
+
+/** An hour of the day as the range it covers: 6 is "6 to 7 AM", 11 is "11 AM to 12 PM". */
+export function hourRange(hour: number): string {
+  const name = (value: number) => ({ number: value % 12 === 0 ? 12 : value % 12, half: value % 24 < 12 ? 'AM' : 'PM' });
+  const from = name(hour);
+  const to = name(hour + 1);
+  return from.half === to.half ? `${from.number} to ${to.number} ${to.half}` : `${from.number} ${from.half} to ${to.number} ${to.half}`;
+}
+
+/** How long a visit lasted: "52 min", "1 h 08 min". */
+export function stayText(minutes: number): string {
+  return minutes >= 60 ? `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} min` : `${minutes} min`;
+}

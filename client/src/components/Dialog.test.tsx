@@ -46,6 +46,22 @@ describe('a dialog', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('keeps the focus inside while it is open', async () => {
+    const user = userEvent.setup();
+    render(
+      <ConfirmDialog title="Archive the plan?" confirm="Archive plan" cancel="Keep selling it" onConfirm={() => undefined} onClose={() => undefined}>
+        <p>An archived plan cannot be sold any more.</p>
+      </ConfirmDialog>,
+    );
+    const close = screen.getByRole('button', { name: 'Close' });
+    const archive = screen.getByRole('button', { name: 'Archive plan' });
+    archive.focus();
+    await user.tab();
+    expect(close).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(archive).toHaveFocus();
+  });
+
   it('a confirmation names both ways out and runs only the one chosen', async () => {
     const user = userEvent.setup();
     const onConfirm = vi.fn();

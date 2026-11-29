@@ -1,3 +1,4 @@
+import { plural } from '../../utils/text.ts';
 import { formatMoney, shortDay } from './format.ts';
 import type { Facts, Verdict } from './types.ts';
 
@@ -6,7 +7,6 @@ export const GRACE_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const daysBetween = (from: string, to: string): number => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
-const plural = (count: number, one: string, many: string): string => (count === 1 ? `1 ${one}` : `${count} ${many}`);
 const allowed = (title: string, detail: string): Verdict => ({ allowed: true, title, detail });
 const denied = (title: string, detail: string): Verdict => ({ allowed: false, title, detail });
 

@@ -268,6 +268,7 @@ export const NOW = {
   capacity: 120,
   checkinsToday: 214,
   deniedToday: 9,
+  busiestHour: { hour: 6, checkins: 41 },
   attention: { overdueDeniedToday: 4, packsWithOneVisit: 2 },
   latest: [
     { id: 'in-1', name: 'Zoë Castellanos', plan: 'Annual Unlimited', kind: 'in', at: '2026-12-04T00:39:00.000Z' },

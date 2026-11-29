@@ -1,6 +1,8 @@
 import { createAsyncThunk, createSelector, createSlice } from '@reduxjs/toolkit';
-import { ApiError, request } from '../api/request.ts';
-import type { PlanInput, PlanItem, Refusal } from './planTypes.ts';
+import { request } from '../api/request.ts';
+import type { PlanInput, PlanItem } from './planTypes.ts';
+import { refusalOf } from './refusal.ts';
+import type { Refusal } from './refusal.ts';
 
 interface PlansState {
   items: PlanItem[];
@@ -9,9 +11,6 @@ interface PlansState {
 }
 
 const initialState: PlansState = { items: [], status: 'idle', error: null };
-
-const refusalOf = (error: unknown): Refusal =>
-  error instanceof ApiError ? { message: error.message, fields: error.fields } : { message: 'The server could not be reached', fields: {} };
 
 export const loadPlans = createAsyncThunk<PlanItem[], void, { rejectValue: Refusal }>('plans/load', async (_nothing, { rejectWithValue }) => {
   try {

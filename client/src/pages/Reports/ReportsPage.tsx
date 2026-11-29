@@ -4,6 +4,7 @@ import { getList } from '../../api/api';
 import { request } from '../../api/request.ts';
 import { Icon } from '../../components/Icon.tsx';
 import type { Location } from '../../types.ts';
+import { hourRange, stayText } from '../../utils/text.ts';
 
 const PERIODS = [
   { days: 7, label: '7 days' },
@@ -13,18 +14,6 @@ const PERIODS = [
 const noon = (day: string) => new Date(`${day}T12:00:00Z`);
 const format = (day: string, options: Intl.DateTimeFormatOptions) => noon(day).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
 const count = (value: number) => value.toLocaleString('en-US');
-
-/** 6 is "6 to 7 AM", 11 is "11 AM to 12 PM". */
-function hourRange(hour: number) {
-  const name = (value: number) => ({ number: value % 12 === 0 ? 12 : value % 12, half: value % 24 < 12 ? 'AM' : 'PM' });
-  const from = name(hour);
-  const to = name(hour + 1);
-  return from.half === to.half ? `${from.number} to ${to.number} ${to.half}` : `${from.number} ${from.half} to ${to.number} ${to.half}`;
-}
-
-function stayText(minutes: number) {
-  return minutes >= 60 ? `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} min` : `${minutes} min`;
-}
 
 /** One bar for each day, or for each month when the period is longer than a month. */
 function bars(byDay: any[]) {
