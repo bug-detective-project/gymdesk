@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { useSelector } from 'react-redux';
 import { getList } from '../../api/api';
 import { request } from '../../api/request.ts';
@@ -128,7 +128,7 @@ export function ReportsPage() {
                 {columns.map((column) => (
                   <div key={column.key}>
                     {columns.length <= 13 && <b className="num">{count(column.visits)}</b>}
-                    <i style={{ height: `${Math.round((column.visits / highest) * 100)}%` }} />
+                    <i style={{ '--share': column.visits / highest } as CSSProperties} />
                   </div>
                 ))}
               </div>

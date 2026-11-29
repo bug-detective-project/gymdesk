@@ -567,15 +567,19 @@ tbody tr:hover {
   padding: 18px 18px 0;
 }
 .bars div {
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
   gap: 6px;
-  justify-items: center;
-  align-content: end;
   height: 100%;
 }
+/* The tallest bar fills the column but for the room of its number above it. */
 .bars i {
   display: block;
+  flex: none;
   width: 100%;
+  height: calc((100% - 24px) * var(--share));
   max-width: 64px;
   background: var(--brand);
   border-radius: 8px 8px 0 0;
