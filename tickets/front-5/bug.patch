@@ -1,0 +1,368 @@
+diff --git a/client/src/pages/Members/ChangePlan.tsx b/client/src/pages/Members/ChangePlan.tsx
+index f95079a..9bead14 100644
+--- a/client/src/pages/Members/ChangePlan.tsx
++++ b/client/src/pages/Members/ChangePlan.tsx
+@@ -8,7 +8,8 @@ import type { PriceLine } from '../../components/PriceLines.tsx';
+ import { useAppDispatch, useAppSelector } from '../../store/hooks.ts';
+ import { changePlan } from '../../store/memberProfileSlice.ts';
+ import type { ProfileMember } from '../../store/memberProfileSlice.ts';
+-import { loadPlans, selectPlansOnSale, selectPlansStatus } from '../../store/plansSlice.ts';
++import { loadPlans } from '../../redux/actions/planActions';
++import { selectPlansOnSale, selectPlansStatus } from '../../redux/selectors/plans';
+ import { formatDay } from '../../utils/format';
+ 
+ interface Quote {
+diff --git a/client/src/pages/Members/MembersPage.tsx b/client/src/pages/Members/MembersPage.tsx
+index e54e2fe..da14ef0 100644
+--- a/client/src/pages/Members/MembersPage.tsx
++++ b/client/src/pages/Members/MembersPage.tsx
+@@ -5,7 +5,7 @@ import { getList } from '../../api/api';
+ import { Avatar } from '../../components/Avatar.tsx';
+ import { Icon } from '../../components/Icon.tsx';
+ import { fetchMembers } from '../../redux/actions/memberActions';
+-import { selectAllPlans } from '../../store/plansSlice.ts';
++import { selectAllPlans } from '../../redux/selectors/plans';
+ import type { Location, Member } from '../../types.ts';
+ import { formatDay, formatDayTime } from '../../utils/format';
+ import { matches } from '../../utils/search.ts';
+diff --git a/client/src/pages/Plans/PlansPage.jsx b/client/src/pages/Plans/PlansPage.jsx
+index 183dc9a..8820217 100644
+--- a/client/src/pages/Plans/PlansPage.jsx
++++ b/client/src/pages/Plans/PlansPage.jsx
+@@ -3,7 +3,8 @@ import { connect } from 'react-redux';
+ import { Badge } from '../../components/Badge';
+ import { ConfirmDialog } from '../../components/ConfirmDialog';
+ import { Icon } from '../../components/Icon';
+-import { archivePlan, loadPlans, restorePlan, savePlan, selectArchivedPlans, selectPlansError, selectPlansOnSale, selectPlansStatus } from '../../store/plansSlice';
++import { archivePlan, loadPlans, restorePlan, savePlan } from '../../redux/actions/planActions';
++import { selectArchivedPlans, selectPlansError, selectPlansOnSale, selectPlansStatus } from '../../redux/selectors/plans';
+ import { formatMoney } from '../../utils/format';
+ import PlanForm from './PlanForm';
+ 
+diff --git a/client/src/redux/actions/memberActions.js b/client/src/redux/actions/memberActions.js
+index db94dbf..1c7384b 100644
+--- a/client/src/redux/actions/memberActions.js
++++ b/client/src/redux/actions/memberActions.js
+@@ -1,5 +1,5 @@
+ import { get } from '../../api/api';
+-import { loadPlans } from '../../store/plansSlice';
++import { loadPlans } from './planActions';
+ import { MEMBERS_FAILED, MEMBERS_LOADED, MEMBERS_REQUESTED, MEMBER_CHANGED } from '../constants/memberTypes';
+ 
+ export function fetchMembers(sort, dir) {
+diff --git a/client/src/redux/actions/planActions.js b/client/src/redux/actions/planActions.js
+new file mode 100644
+index 0000000..6bd1495
+--- /dev/null
++++ b/client/src/redux/actions/planActions.js
+@@ -0,0 +1,51 @@
++import { get, post, put } from '../../api/api';
++import { PLANS_FAILED, PLANS_LOADED, PLANS_REQUESTED, PLAN_SAVED } from '../constants/planTypes';
++
++function refusalOf(error) {
++  return { message: error.message || 'The server could not be reached', fields: error.fields || {} };
++}
++
++export function loadPlans() {
++  return function (dispatch) {
++    dispatch({ type: PLANS_REQUESTED });
++    return get('/api/plans?archived=1')
++      .then(function (answer) {
++        dispatch({ type: PLANS_LOADED, plans: answer.plans });
++      })
++      .catch(function (error) {
++        dispatch({ type: PLANS_FAILED, error: refusalOf(error).message });
++      });
++  };
++}
++
++// A change to a plan resolves to an action: the saved plan, or `error` set and the refusal as its
++// `payload`, so the form can show what the server said.
++function changed(dispatch, request) {
++  return request
++    .then(function (answer) {
++      return dispatch({ type: PLAN_SAVED, plan: answer.plan });
++    })
++    .catch(function (error) {
++      return { type: PLAN_SAVED, error: true, payload: refusalOf(error) };
++    });
++}
++
++export function savePlan(input) {
++  return function (dispatch) {
++    const body = Object.assign({}, input);
++    delete body.id;
++    return changed(dispatch, input.id === undefined ? post('/api/plans', body) : put('/api/plans/' + input.id, body));
++  };
++}
++
++export function archivePlan(id) {
++  return function (dispatch) {
++    return changed(dispatch, post('/api/plans/' + id + '/archive'));
++  };
++}
++
++export function restorePlan(id) {
++  return function (dispatch) {
++    return changed(dispatch, post('/api/plans/' + id + '/restore'));
++  };
++}
+diff --git a/client/src/redux/constants/planTypes.js b/client/src/redux/constants/planTypes.js
+new file mode 100644
+index 0000000..59fa618
+--- /dev/null
++++ b/client/src/redux/constants/planTypes.js
+@@ -0,0 +1,4 @@
++export const PLANS_REQUESTED = 'PLANS_REQUESTED';
++export const PLANS_LOADED = 'PLANS_LOADED';
++export const PLANS_FAILED = 'PLANS_FAILED';
++export const PLAN_SAVED = 'PLAN_SAVED';
+diff --git a/client/src/redux/reducers/index.js b/client/src/redux/reducers/index.js
+index dc99e26..1a812f4 100644
+--- a/client/src/redux/reducers/index.js
++++ b/client/src/redux/reducers/index.js
+@@ -1,8 +1,10 @@
+ import members from './members';
+ import payments from './payments';
++import plans from './plans';
+ 
+ // The reducers that were written before the slices. The store puts both kinds side by side.
+ export const classicReducers = {
+   members: members,
+   payments: payments,
++  plans: plans,
+ };
+diff --git a/client/src/redux/reducers/plans.js b/client/src/redux/reducers/plans.js
+new file mode 100644
+index 0000000..4b14591
+--- /dev/null
++++ b/client/src/redux/reducers/plans.js
+@@ -0,0 +1,42 @@
++import { PLANS_FAILED, PLANS_LOADED, PLANS_REQUESTED, PLAN_SAVED } from '../constants/planTypes';
++
++/** @typedef {{ items: import('../../store/planTypes').PlanItem[], status: string, error: string | null }} PlansState */
++
++/** @type {PlansState} */
++const initialState = {
++  items: [],
++  status: 'idle',
++  error: null,
++};
++
++// A plan the server answered goes over the one with its id, or at the end.
++function put(items, plan) {
++  const found = items.some(function (item) {
++    return item.id === plan.id;
++  });
++  if (!found) {
++    return items.concat([plan]);
++  }
++  return items.map(function (item) {
++    return item.id === plan.id ? plan : item;
++  });
++}
++
++/**
++ * @param {PlansState} state
++ * @returns {PlansState}
++ */
++export default function plans(state = initialState, action) {
++  switch (action.type) {
++    case PLANS_REQUESTED:
++      return { ...state, status: 'loading', error: null };
++    case PLANS_LOADED:
++      return { ...state, items: action.plans, status: 'ready' };
++    case PLANS_FAILED:
++      return { ...state, status: 'failed', error: action.error || 'The plans could not be loaded' };
++    case PLAN_SAVED:
++      return { ...state, items: put(state.items, action.plan) };
++    default:
++      return state;
++  }
++}
+diff --git a/client/src/redux/selectors/plans.js b/client/src/redux/selectors/plans.js
+new file mode 100644
+index 0000000..13adbb5
+--- /dev/null
++++ b/client/src/redux/selectors/plans.js
+@@ -0,0 +1,57 @@
++/** @typedef {import('../../store/planTypes').PlanItem} PlanItem */
++/** @typedef {{ plans: { items: PlanItem[] } }} State */
++
++// The lists are kept per array of plans, so a screen gets the same list until the plans change.
++const onSale = new WeakMap();
++const archived = new WeakMap();
++
++function kept(cache, items, keep) {
++  if (!cache.has(items)) {
++    cache.set(items, items.filter(keep));
++  }
++  return cache.get(items);
++}
++
++/**
++ * @param {State} state
++ * @returns {PlanItem[]}
++ */
++export function selectAllPlans(state) {
++  return state.plans.items;
++}
++
++/**
++ * @param {State} state
++ * @returns {PlanItem[]}
++ */
++export function selectPlansOnSale(state) {
++  return kept(onSale, state.plans.items, function (plan) {
++    return !plan.archived;
++  });
++}
++
++/**
++ * @param {State} state
++ * @returns {PlanItem[]}
++ */
++export function selectArchivedPlans(state) {
++  return kept(archived, state.plans.items, function (plan) {
++    return plan.archived;
++  });
++}
++
++/**
++ * @param {{ plans: { status: string } }} state
++ * @returns {string}
++ */
++export function selectPlansStatus(state) {
++  return state.plans.status;
++}
++
++/**
++ * @param {{ plans: { error: string | null } }} state
++ * @returns {string | null}
++ */
++export function selectPlansError(state) {
++  return state.plans.error;
++}
+diff --git a/client/src/store/index.ts b/client/src/store/index.ts
+index 1903491..8b2bbad 100644
+--- a/client/src/store/index.ts
++++ b/client/src/store/index.ts
+@@ -3,7 +3,6 @@ import { classicReducers } from '../redux/reducers';
+ import { checkinReducer } from './checkinSlice.ts';
+ import { locationReducer } from './locationSlice.ts';
+ import { memberProfileReducer } from './memberProfileSlice.ts';
+-import { plansReducer } from './plansSlice.ts';
+ 
+ /** The reducers written before Redux Toolkit and the slices, side by side. */
+ const rootReducer = combineReducers({
+@@ -11,7 +10,6 @@ const rootReducer = combineReducers({
+   checkin: checkinReducer,
+   location: locationReducer,
+   memberProfile: memberProfileReducer,
+-  plans: plansReducer,
+ });
+ 
+ export type RootState = ReturnType<typeof rootReducer>;
+diff --git a/client/src/store/memberProfileSlice.ts b/client/src/store/memberProfileSlice.ts
+index 9647426..458b506 100644
+--- a/client/src/store/memberProfileSlice.ts
++++ b/client/src/store/memberProfileSlice.ts
+@@ -1,7 +1,7 @@
+ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+ import { request } from '../api/request.ts';
+ import { memberChanged } from '../redux/actions/memberActions';
+-import { selectAllPlans } from './plansSlice.ts';
++import { selectAllPlans } from '../redux/selectors/plans';
+ import type { PlanItem } from './planTypes.ts';
+ import { refusalOf } from './refusal.ts';
+ import type { Refusal } from './refusal.ts';
+diff --git a/client/src/store/plansSlice.ts b/client/src/store/plansSlice.ts
+deleted file mode 100644
+index 1d89278..0000000
+--- a/client/src/store/plansSlice.ts
++++ /dev/null
+@@ -1,84 +0,0 @@
+-import { createAsyncThunk, createSelector, createSlice } from '@reduxjs/toolkit';
+-import { request } from '../api/request.ts';
+-import type { PlanInput, PlanItem } from './planTypes.ts';
+-import { refusalOf } from './refusal.ts';
+-import type { Refusal } from './refusal.ts';
+-
+-interface PlansState {
+-  items: PlanItem[];
+-  status: 'idle' | 'loading' | 'ready' | 'failed';
+-  error: string | null;
+-}
+-
+-const initialState: PlansState = { items: [], status: 'idle', error: null };
+-
+-export const loadPlans = createAsyncThunk<PlanItem[], void, { rejectValue: Refusal }>('plans/load', async (_nothing, { rejectWithValue }) => {
+-  try {
+-    return (await request<{ plans: PlanItem[] }>('/api/plans?archived=1')).plans;
+-  } catch (error) {
+-    return rejectWithValue(refusalOf(error));
+-  }
+-});
+-
+-export const savePlan = createAsyncThunk<PlanItem, PlanInput, { rejectValue: Refusal }>('plans/save', async ({ id, ...input }, { rejectWithValue }) => {
+-  try {
+-    const path = id === undefined ? '/api/plans' : `/api/plans/${id}`;
+-    return (await request<{ plan: PlanItem }>(path, { method: id === undefined ? 'POST' : 'PUT', body: input })).plan;
+-  } catch (error) {
+-    return rejectWithValue(refusalOf(error));
+-  }
+-});
+-
+-const archiving = (name: string, action: 'archive' | 'restore') =>
+-  createAsyncThunk<PlanItem, number, { rejectValue: Refusal }>(name, async (id, { rejectWithValue }) => {
+-    try {
+-      return (await request<{ plan: PlanItem }>(`/api/plans/${id}/${action}`, { method: 'POST', body: {} })).plan;
+-    } catch (error) {
+-      return rejectWithValue(refusalOf(error));
+-    }
+-  });
+-
+-export const archivePlan = archiving('plans/archive', 'archive');
+-export const restorePlan = archiving('plans/restore', 'restore');
+-
+-/** Puts a plan the server answered in the list: over the one with its id, or at the end. */
+-function put(state: PlansState, plan: PlanItem): void {
+-  const index = state.items.findIndex((item) => item.id === plan.id);
+-  if (index === -1) {
+-    state.items.push(plan);
+-  } else {
+-    state.items[index] = plan;
+-  }
+-}
+-
+-const plansSlice = createSlice({
+-  name: 'plans',
+-  initialState,
+-  reducers: {},
+-  extraReducers: (builder) => {
+-    builder
+-      .addCase(loadPlans.pending, (state) => {
+-        state.status = 'loading';
+-        state.error = null;
+-      })
+-      .addCase(loadPlans.fulfilled, (state, action) => {
+-        state.items = action.payload;
+-        state.status = 'ready';
+-      })
+-      .addCase(loadPlans.rejected, (state, action) => {
+-        state.status = 'failed';
+-        state.error = action.payload?.message ?? 'The plans could not be loaded';
+-      })
+-      .addCase(savePlan.fulfilled, (state, action) => put(state, action.payload))
+-      .addCase(archivePlan.fulfilled, (state, action) => put(state, action.payload))
+-      .addCase(restorePlan.fulfilled, (state, action) => put(state, action.payload));
+-  },
+-});
+-
+-export const plansReducer = plansSlice.reducer;
+-
+-export const selectAllPlans = (state: { plans: PlansState }) => state.plans.items;
+-export const selectPlansOnSale = createSelector(selectAllPlans, (items) => items.filter((plan) => !plan.archived));
+-export const selectArchivedPlans = createSelector(selectAllPlans, (items) => items.filter((plan) => plan.archived));
+-export const selectPlansStatus = (state: { plans: PlansState }) => state.plans.status;
+-export const selectPlansError = (state: { plans: PlansState }) => state.plans.error;

@@ -1,0 +1,13 @@
+{
+  "type": "refactor",
+  "skills": {
+    "en": [
+      "Fixing and refactoring without breaking the rest",
+      "Upgrading dependencies"
+    ],
+    "pt": [
+      "Corrigir e refatorar sem quebrar o resto",
+      "Atualização de dependências"
+    ]
+  }
+}

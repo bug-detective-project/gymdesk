@@ -1,0 +1,7 @@
+{
+  "hints": [
+    "Look at how the other slices of the store are written, `client/src/store/checkinSlice.ts` and `memberProfileSlice.ts`: `createAsyncThunk` for each request, `createSlice` with `extraReducers` for what the answers do to the state. Then list what the classic plans module offers to the rest of the app: those names are your interface.",
+    "The classic module exports `loadPlans`, `savePlan`, `archivePlan`, `restorePlan` and the selectors `selectAllPlans`, `selectPlansOnSale`, `selectArchivedPlans`, `selectPlansStatus`, `selectPlansError`. Keep the same names and the same state shape (`items`, `status`, `error`). Watch one contract: `PlansPage.jsx` reads a refused save from the action it gets back, `action.error` and `action.payload`; a thunk made with `createAsyncThunk` and `rejectWithValue` resolves to exactly that.",
+    "In the slice, `put(state, plan)` replaces a plan by id or adds it at the end, for `savePlan`, `archivePlan` and `restorePlan` alike. Use `createSelector` for the two filtered lists so a screen gets the same array until the plans change. Then add `plans: plansReducer` to the `combineReducers` of `client/src/store/index.ts`, remove `plans` from `client/src/redux/reducers/index.js`, change the imports of `PlansPage.jsx`, `ChangePlan.tsx`, `MembersPage.tsx`, `memberProfileSlice.ts` and `memberActions.js`, and delete the four classic files."
+  ]
+}

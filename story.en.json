@@ -58,6 +58,10 @@
       "front-4": {
         "subject": "New ticket: GD-104",
         "body": "Carmen changed a member's plan on his profile, went back to Members and saw the old plan. A reload fixes it, which is exactly what she should not need.\n\nFind out why the list does not hear about the change."
+      },
+      "front-5": {
+        "subject": "New ticket: GD-105",
+        "body": "Tom wants the next module of the store on Redux Toolkit: the plans. It is a refactoring, so Carmen should not notice a thing on the Plans screen.\n\nThe card says exactly what has to be true when you are done."
       }
     },
     "completion": {

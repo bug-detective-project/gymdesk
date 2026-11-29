@@ -58,6 +58,10 @@
       "front-4": {
         "subject": "Novo ticket: GD-104",
         "body": "A Carmen trocou o plano de um aluno na ficha, voltou para Members e viu o plano antigo. Recarregar resolve, e é exatamente o que ela não deveria precisar fazer.\n\nDescubra por que a lista não fica sabendo da mudança."
+      },
+      "front-5": {
+        "subject": "Novo ticket: GD-105",
+        "body": "O Tom quer o próximo módulo da store no Redux Toolkit: os planos. É uma refatoração, então a Carmen não pode perceber nada na tela Plans.\n\nO card diz exatamente o que precisa ser verdade quando você terminar."
       }
     },
     "completion": {
