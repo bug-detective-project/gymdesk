@@ -1,0 +1,7 @@
+{
+  "hints": [
+    "Existem duas listas de alunos em `client/src/pages/Members/`. Antes de mudar qualquer coisa, descubra qual delas o app mostra de fato: comece pelas rotas em `client/src/App.jsx`.",
+    "A rota `/members` renderiza `MembersPage.tsx`. O `MemberList.jsx` é a lista de 2021: ninguém importa esse arquivo, e a busca dele olha a etiqueta, sim. Foi lá que o conserto de julho entrou. A tela em uso filtra com o `matches` de `client/src/utils/search.ts`.",
+    "O `matches` compara as palavras da busca só com o nome e o e-mail, normalizados. Acrescente a etiqueta aos lugares em que ele procura (e ao tipo `Searchable`), normalizada como os outros, para `TG-204817`, `tg204817` e `204817` baterem. Depois, se quiser, apague o `MemberList.jsx`, para o próximo conserto cair no arquivo certo."
+  ]
+}

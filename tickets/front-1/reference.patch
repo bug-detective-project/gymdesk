@@ -1,0 +1,48 @@
+diff --git a/client/src/utils/search.ts b/client/src/utils/search.ts
+index b5d7d64..ff11c72 100644
+--- a/client/src/utils/search.ts
++++ b/client/src/utils/search.ts
+@@ -11,11 +11,12 @@ interface Searchable {
+   firstName?: string;
+   lastName?: string;
+   email?: string;
++  keyTag?: string;
+ }
+ 
+-/** Whether every word of the search is in the member's name or e-mail. An empty search matches everyone. */
++/** Whether every word of the search is in the member's name, e-mail or key tag. An empty search matches everyone. */
+ export function matches(member: Searchable, text: string): boolean {
+   const words = text.split(/\s+/).map(fold).filter(Boolean);
+-  const places = [`${member.firstName ?? ''}${member.lastName ?? ''}`, member.email ?? ''].map(fold);
++  const places = [`${member.firstName ?? ''}${member.lastName ?? ''}`, member.email ?? '', member.keyTag ?? ''].map(fold);
+   return words.every((word) => places.some((place) => place.includes(word)));
+ }
+diff --git a/client/src/utils/searchKeyTag.test.ts b/client/src/utils/searchKeyTag.test.ts
+new file mode 100644
+index 0000000..600f66d
+--- /dev/null
++++ b/client/src/utils/searchKeyTag.test.ts
+@@ -0,0 +1,23 @@
++import { screen, within } from '@testing-library/react';
++import { describe, expect, it } from 'vitest';
++import { MEMBERS, PLANS } from '../test/mockApi.ts';
++import { renderApp } from '../test/renderApp';
++import { matches } from './search.ts';
++
++const found = (text: string) => MEMBERS.filter((member) => matches(member, text)).map((member) => member.lastName);
++
++describe('searching the members by key tag', () => {
++  it('finds a member by the whole key tag and by part of it', () => {
++    expect(found('TG-204817')).toEqual(['Bell']);
++    expect(found('204817')).toEqual(['Bell']);
++    expect(found('tg204817')).toEqual(['Bell']);
++  });
++
++  it('the Members screen finds Marcus Bell by his key tag', async () => {
++    const { user } = await renderApp('/members', { location: 'all', routes: { 'GET /api/members': { members: MEMBERS }, 'GET /api/plans': { plans: PLANS } } });
++    await screen.findByRole('link', { name: 'Marcus Bell' });
++    await user.type(screen.getByRole('searchbox', { name: 'Search members' }), 'TG-204817');
++    const rows = screen.getAllByRole('row').slice(1);
++    expect(rows.map((row) => within(row).getAllByRole('link')[0].textContent)).toEqual(['Marcus Bell']);
++  });
++});

@@ -1,0 +1,7 @@
+{
+  "hints": [
+    "Two lists of members exist in `client/src/pages/Members/`. Before you change anything, find out which one the app actually shows: start from the routes in `client/src/App.jsx`.",
+    "The route `/members` renders `MembersPage.tsx`. `MemberList.jsx` is the list from 2021: nothing imports it, and its search does look at the key tag. That is where the July fix went. The screen in use filters with `matches` from `client/src/utils/search.ts`.",
+    "`matches` compares the words of the search with the folded name and the folded e-mail only. Add the key tag to the places it looks at (and to its `Searchable` type), folded like the others, so `TG-204817`, `tg204817` and `204817` all match. Then you may delete `MemberList.jsx`, so the next fix lands on the right file."
+  ]
+}
