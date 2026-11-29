@@ -1,0 +1,7 @@
+{
+  "hints": [
+    "Duas partes da store guardam o mesmo aluno: a lista de alunos, no reducer do Redux clássico, e a ficha, numa fatia do Redux Toolkit. A Nadia percebeu que um pagamento registrado no Billing chega à lista. Compare como o Billing avisa a lista de uma mudança com o que a ficha faz.",
+    "O `recordPayment` em `client/src/redux/actions/paymentActions.js` despacha `memberChanged(answer.member)`, e o `case MEMBER_CHANGED` de `client/src/redux/reducers/members.js` troca o aluno em `list`. Os thunks de `client/src/store/memberProfileSlice.ts` (`changePlan`, `freezeMembership`, `cancelMembership`, feitos pelo `change`) só atualizam a ficha.",
+    "No `change`, depois que a requisição responde, despache também a ação clássica: `dispatch(memberChanged(answer.member))`, importando `memberChanged` de `../redux/actions/memberActions`. O aluno que o servidor respondeu é o que a lista mostra, então um despacho mantém as duas partes da store juntas, sem recarregar e sem requisição nova."
+  ]
+}

@@ -54,6 +54,10 @@
       "front-3": {
         "subject": "Novo ticket: GD-103",
         "body": "A Nadia contou mais de 40 pessoas no salão às 18h, e a tela Check-in dizia 31. Os alunos estão entrando; o contador não acompanha quando eles chegam juntos.\n\nDescubra onde o contador perde esses alunos."
+      },
+      "front-4": {
+        "subject": "Novo ticket: GD-104",
+        "body": "A Carmen trocou o plano de um aluno na ficha, voltou para Members e viu o plano antigo. Recarregar resolve, e é exatamente o que ela não deveria precisar fazer.\n\nDescubra por que a lista não fica sabendo da mudança."
       }
     },
     "completion": {

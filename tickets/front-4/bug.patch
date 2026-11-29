@@ -1,0 +1,30 @@
+diff --git a/client/src/store/memberProfileSlice.ts b/client/src/store/memberProfileSlice.ts
+index 9647426..30d0085 100644
+--- a/client/src/store/memberProfileSlice.ts
++++ b/client/src/store/memberProfileSlice.ts
+@@ -1,6 +1,5 @@
+ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+ import { request } from '../api/request.ts';
+-import { memberChanged } from '../redux/actions/memberActions';
+ import { selectAllPlans } from './plansSlice.ts';
+ import type { PlanItem } from './planTypes.ts';
+ import { refusalOf } from './refusal.ts';
+@@ -86,16 +85,12 @@ interface Changed {
+   plan?: PlanItem;
+ }
+ 
+-/**
+- * A change to the member on the server. What it answers goes into the profile here and, through
+- * memberChanged, into the list of members the older screens read.
+- */
++/** A change to the member on the server. What it answers goes into the profile. */
+ function change<Input extends { id: number }>(name: string, path: (input: Input) => string, method: 'POST' | 'PUT' = 'POST') {
+-  return createAsyncThunk<Changed, Input, ThunkConfig>(name, async (input, { dispatch, getState, rejectWithValue }) => {
++  return createAsyncThunk<Changed, Input, ThunkConfig>(name, async (input, { getState, rejectWithValue }) => {
+     try {
+       const { id: _id, ...body } = input;
+       const answer = await request<Changed>(path(input), { method, body });
+-      dispatch(memberChanged(answer.member));
+       return { ...answer, plan: selectAllPlans(getState()).find((plan) => plan.id === answer.member.plan.id) };
+     } catch (error) {
+       return rejectWithValue(refusalOf(error));

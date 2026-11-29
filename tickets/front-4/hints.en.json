@@ -1,0 +1,7 @@
+{
+  "hints": [
+    "Two parts of the store hold the same member: the list of members, in the classic Redux reducer, and the profile, in a Redux Toolkit slice. Nadia noticed that a payment recorded on Billing does reach the list. Compare how Billing tells the list about a change with how the profile does.",
+    "`recordPayment` in `client/src/redux/actions/paymentActions.js` dispatches `memberChanged(answer.member)`, and the `MEMBER_CHANGED` case of `client/src/redux/reducers/members.js` replaces the member in `list`. The thunks of `client/src/store/memberProfileSlice.ts` (`changePlan`, `freezeMembership`, `cancelMembership`, built by `change`) only update the profile.",
+    "In `change`, after the request answers, dispatch the classic action too: `dispatch(memberChanged(answer.member))`, importing `memberChanged` from `../redux/actions/memberActions`. The member the server answered is the one the list shows, so one dispatch keeps both parts of the store in step, with no reload and no new request."
+  ]
+}
