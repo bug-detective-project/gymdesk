@@ -1,0 +1,4 @@
+export const PLANS_REQUESTED = 'PLANS_REQUESTED';
+export const PLANS_LOADED = 'PLANS_LOADED';
+export const PLANS_FAILED = 'PLANS_FAILED';
+export const PLAN_SAVED = 'PLAN_SAVED';
