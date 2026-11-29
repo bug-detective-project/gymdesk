@@ -1,0 +1,320 @@
+{
+  "format": "bug-detective-project",
+  "formatVersion": 1,
+  "project": {
+    "id": "gymdesk",
+    "name": "GymDesk",
+    "difficulty": "intermediate",
+    "stack": {
+      "frontend": "React · Redux · Redux Toolkit",
+      "backend": "Node.js · Express · REST",
+      "database": "PostgreSQL · Knex · SQL"
+    },
+    "services": {
+      "db": {
+        "image": "postgres:17",
+        "memory": "256m",
+        "env": {
+          "POSTGRES_PASSWORD": "gymdesk",
+          "POSTGRES_DB": "gymdesk",
+          "POSTGRES_INITDB_ARGS": "--locale=C --encoding=UTF8"
+        },
+        "variables": {
+          "DATABASE_URL": "postgres://postgres:gymdesk@{{host}}:{{port}}/gymdesk"
+        }
+      }
+    }
+  },
+  "version": "1.0.0",
+  "createdAt": "2026-11-29T16:28:08.507Z",
+  "tickets": {
+    "total": 11,
+    "front": 5,
+    "back": 6
+  },
+  "entries": [
+    {
+      "id": "front-1",
+      "track": "front",
+      "order": 1,
+      "branch": "front-1",
+      "tag": "front-1-v1.0.0",
+      "commit": "35b3688d5febd4a7c78065b1c998f353e6d3a0c6",
+      "commitMessage": "GymDesk release front-1",
+      "codeDigest": "sha256:730c65b4e7fa938861087b0487e924f85e58302b395b0e9c934ac230c2baece4",
+      "codeFiles": 175,
+      "package": {
+        "path": "tickets/front-1",
+        "files": 62,
+        "digest": "sha256:96b44257a74aaa4dec638015aa0529e281717877b0a33ea10f40659db6dfef87"
+      },
+      "type": "fix",
+      "skills": {
+        "en": [
+          "Finding your way in a large codebase"
+        ],
+        "pt": [
+          "Navegar em código grande"
+        ]
+      }
+    },
+    {
+      "id": "front-2",
+      "track": "front",
+      "order": 2,
+      "branch": "front-2",
+      "tag": "front-2-v1.0.0",
+      "commit": "712bfb8e3c315e74b7fd359765b1b6a138b2509c",
+      "commitMessage": "GymDesk release front-2",
+      "codeDigest": "sha256:313ec3669d98196d6c04d4c2325e4b72300919f4c31f0f3752b390b988733ec5",
+      "codeFiles": 175,
+      "package": {
+        "path": "tickets/front-2",
+        "files": 62,
+        "digest": "sha256:fa9b8870a349cf395535f3a4307709f63114cf734b05b43d8a9b46a4c019024f"
+      },
+      "type": "fix",
+      "skills": {
+        "en": [
+          "Language and types"
+        ],
+        "pt": [
+          "Linguagem e tipos"
+        ]
+      }
+    },
+    {
+      "id": "front-3",
+      "track": "front",
+      "order": 3,
+      "branch": "front-3",
+      "tag": "front-3-v1.0.0",
+      "commit": "50b62594e8a2f0ae2a30809d833ae853e22c4275",
+      "commitMessage": "GymDesk release front-3",
+      "codeDigest": "sha256:0f237454fa2e4f0575ac9a29271269c6b669aa205c92068bad45b9c0dd59fdcc",
+      "codeFiles": 175,
+      "package": {
+        "path": "tickets/front-3",
+        "files": 62,
+        "digest": "sha256:ed50d69c66c18f808e72ee3e9d4100505ecfb366560cbf4a1db106e2a6fe2bb8"
+      },
+      "type": "fix",
+      "skills": {
+        "en": [
+          "The language's execution model"
+        ],
+        "pt": [
+          "Modelo de execução da linguagem"
+        ]
+      }
+    },
+    {
+      "id": "front-4",
+      "track": "front",
+      "order": 4,
+      "branch": "front-4",
+      "tag": "front-4-v1.0.0",
+      "commit": "35028cbaaec5306f4011b1797d304fbd234d69ec",
+      "commitMessage": "GymDesk release front-4",
+      "codeDigest": "sha256:2842411c70310b63f9ea7473453f5a4b3873edd4b7486355e9caa0c5e0281f7e",
+      "codeFiles": 175,
+      "package": {
+        "path": "tickets/front-4",
+        "files": 62,
+        "digest": "sha256:c9fbf2d9b742f9226628681322d9b2e1c8e9b7a62dea2ecad9cf9c14ee411ad3"
+      },
+      "type": "fix",
+      "skills": {
+        "en": [
+          "Global and shared state"
+        ],
+        "pt": [
+          "Estado global e compartilhado"
+        ]
+      }
+    },
+    {
+      "id": "front-5",
+      "track": "front",
+      "order": 5,
+      "branch": "front-5",
+      "tag": "front-5-v1.0.0",
+      "commit": "414531a27c791c1b4c5187173fecc92baebaa0dd",
+      "commitMessage": "GymDesk release front-5",
+      "codeDigest": "sha256:a94a6beebe52fe9c048ad6124f55d033d081df2038e714ad57199400fe30f89e",
+      "codeFiles": 178,
+      "package": {
+        "path": "tickets/front-5",
+        "files": 62,
+        "digest": "sha256:f5dd9c6ce31818562ddcc1fed9605339fb991850bfebd0c74b7e6d9a59aa75ed"
+      },
+      "type": "refactor",
+      "skills": {
+        "en": [
+          "Fixing and refactoring without breaking the rest",
+          "Upgrading dependencies"
+        ],
+        "pt": [
+          "Corrigir e refatorar sem quebrar o resto",
+          "Atualização de dependências"
+        ]
+      }
+    },
+    {
+      "id": "back-1",
+      "track": "back",
+      "order": 1,
+      "branch": "back-1",
+      "tag": "back-1-v1.0.0",
+      "commit": "770a8b2897ea161f1243a21dbf0417111ae98faa",
+      "commitMessage": "GymDesk release back-1",
+      "codeDigest": "sha256:b28b5387b92385bc958aa564d528e984457654db7a8b8d10c2b1832e5ab05a80",
+      "codeFiles": 175,
+      "package": {
+        "path": "tickets/back-1",
+        "files": 62,
+        "digest": "sha256:02eadd601ed157525ef786c810745423d0a0d8260031e49954f063d640e4e33c"
+      },
+      "type": "fix",
+      "skills": {
+        "en": [
+          "Closing the class of the bug"
+        ],
+        "pt": [
+          "Fechar a classe do bug"
+        ]
+      }
+    },
+    {
+      "id": "back-2",
+      "track": "back",
+      "order": 2,
+      "branch": "back-2",
+      "tag": "back-2-v1.0.0",
+      "commit": "06e0f3b8184124807d1c19af6e0df2c0a76bdee1",
+      "commitMessage": "GymDesk release back-2",
+      "codeDigest": "sha256:60647ef67ec6bc46aa71246e8f95d8641817be8934f6762d7800a5d9cd022ccf",
+      "codeFiles": 173,
+      "package": {
+        "path": "tickets/back-2",
+        "files": 63,
+        "digest": "sha256:77a5f1c95ca29a009b65c7248106fa119d762b1cd3746745d976fa9bce05410d"
+      },
+      "type": "fix",
+      "skills": {
+        "en": [
+          "Repairing the data the bug damaged",
+          "Migrations and schema changes"
+        ],
+        "pt": [
+          "Consertar os dados que o bug estragou",
+          "Migrações e evolução do esquema"
+        ]
+      }
+    },
+    {
+      "id": "back-3",
+      "track": "back",
+      "order": 3,
+      "branch": "back-3",
+      "tag": "back-3-v1.0.0",
+      "commit": "7347cf6a20e1ae449bf43d9d80f8e44d2612ddcd",
+      "commitMessage": "GymDesk release back-3",
+      "codeDigest": "sha256:8f57e17877947bfdb88fb79d9b41b27c07baf69693ecdf2c094dd39f54223ae7",
+      "codeFiles": 175,
+      "package": {
+        "path": "tickets/back-3",
+        "files": 62,
+        "digest": "sha256:6f2642245d5696a3e5ce52c35c85959bde3b7bc66a4e995c9952c3ed092725b9"
+      },
+      "type": "fix",
+      "skills": {
+        "en": [
+          "Fixing the cause, not the symptom",
+          "Reading errors and debugging"
+        ],
+        "pt": [
+          "Corrigir a causa, não o sintoma",
+          "Ler erros e depurar"
+        ]
+      }
+    },
+    {
+      "id": "back-4",
+      "track": "back",
+      "order": 4,
+      "branch": "back-4",
+      "tag": "back-4-v1.0.0",
+      "commit": "d88f01745204a46b5f6006bb7df82f585b3c5230",
+      "commitMessage": "GymDesk release back-4",
+      "codeDigest": "sha256:cfe14fc3cb2c67c98b2d3e6af244de1f44faaba2de712cee606c84a8212e3bb5",
+      "codeFiles": 175,
+      "package": {
+        "path": "tickets/back-4",
+        "files": 62,
+        "digest": "sha256:c09734269e2a34409c6981504da2bdbb9051b4b622866c4b69659153ba20589c"
+      },
+      "type": "fix",
+      "skills": {
+        "en": [
+          "Databases and queries"
+        ],
+        "pt": [
+          "Banco de dados e consultas"
+        ]
+      }
+    },
+    {
+      "id": "back-5",
+      "track": "back",
+      "order": 5,
+      "branch": "back-5",
+      "tag": "back-5-v1.0.0",
+      "commit": "dd9ce5f6efc9d0dfb24cfeff85c0fcab3007a5bf",
+      "commitMessage": "GymDesk release back-5",
+      "codeDigest": "sha256:f0b5ad3a9e4d59f44213507a0a2dcaf534127b50c47e0679571375b7bf0f8011",
+      "codeFiles": 175,
+      "package": {
+        "path": "tickets/back-5",
+        "files": 62,
+        "digest": "sha256:428605ea84e8b4849097689ac59a48464d12a89b0725c564f0e08b7253bb4812"
+      },
+      "type": "upgrade",
+      "skills": {
+        "en": [
+          "Upgrading dependencies",
+          "Using libraries correctly"
+        ],
+        "pt": [
+          "Atualização de dependências",
+          "Usar bibliotecas corretamente"
+        ]
+      }
+    },
+    {
+      "id": "back-6",
+      "track": "back",
+      "order": 6,
+      "branch": "back-6",
+      "tag": "back-6-v1.0.0",
+      "commit": "3097f0c4a9a8b4f626e069726c71d3f1542d2da7",
+      "commitMessage": "GymDesk release back-6",
+      "codeDigest": "sha256:0937057591e296873bf875c1652fda4039c04057046db85025a8ae57977ccec4",
+      "codeFiles": 175,
+      "package": {
+        "path": "tickets/back-6",
+        "files": 62,
+        "digest": "sha256:f2725484a0486185bbf08bc2c9289070e09197571711c9263e3a9639d99b4715"
+      },
+      "type": "fix",
+      "skills": {
+        "en": [
+          "Differences between environments"
+        ],
+        "pt": [
+          "Diferenças de ambiente"
+        ]
+      }
+    }
+  ]
+}
