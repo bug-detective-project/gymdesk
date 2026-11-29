@@ -16,7 +16,7 @@
 
 ## Description
 
-The **Members** list is sorted by last name, but not the way anyone would file names. Inés Álvarez is on the last page, after Zimmer. So are Sofia de la Cruz and Anna van der Berg. And Elena Ramos comes before Ángel Ramírez.
+The **Members** list is sorted by last name, but not the way anyone would file names. Inés Álvarez is on the last page, after Hui Zhang. So are Sofia de la Cruz and Anna van der Berg. And Elena Ramos comes before Ángel Ramírez.
 
 I asked the developer who worked on the list last year. He opened it on his computer and the order was right: Álvarez first, de la Cruz with the Cs, van der Berg with the Vs. He said it must be our browsers. We all use different browsers, and we all see the same wrong order.
 
@@ -37,7 +37,7 @@ curl -s "localhost:3001/api/members?sort=name" | grep -o '"lastName":"[^"]*"' | 
 
 ## Actual result
 
-- `... Zimmer, de la Cruz, van der Berg, Álvarez` at the end; Ramos before Ramírez.
+- `... Zhang, de la Cruz, van der Berg, Álvarez` at the end; Ramos before Ramírez.
 
 ## Acceptance criteria
 
