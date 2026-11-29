@@ -728,6 +728,10 @@ tbody tr:hover {
   .scan {
     flex-direction: column;
   }
+
+  .scan .search {
+    flex: none;
+  }
   .bars {
     gap: 6px;
     padding: 14px 12px 0;
@@ -765,12 +769,65 @@ tbody tr:hover {
   }
 }
 
-/* A long e-mail or name wraps inside its place instead of widening the screen. */
+/*
+ * A long name, e-mail or description wraps inside its place instead of widening the screen. A grid
+ * or flex child is as wide as its longest word unless it is told it may shrink.
+ */
+.stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cols > *,
+.head > div,
+.result > div,
 .person,
 .person > span,
+.person > div,
+.scan .search,
 .kv dd,
 .list li > span,
 td {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+.why,
+.plan p {
+  overflow-wrap: anywhere;
+}
+
+/* A badge stays on one line; a text too long for its place is cut with an ellipsis. */
+.badge {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card > header > *,
+.plan .row > * {
+  min-width: 0;
+}
+
+/* In a table shown as cards, the name of the column keeps its width and the value wraps. */
+table.rows td[data-l]::before {
+  flex: none;
+}
+
+/* The right side of a list row (a badge and a time) keeps its width; the left side gives way. */
+.list li > .right {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* A select is as wide as its longest option unless it is told to fit. */
+.pick,
+.pick select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pick select {
+  text-overflow: ellipsis;
 }
