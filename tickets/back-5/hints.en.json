@@ -1,0 +1,7 @@
+{
+  "hints": [
+    "The card says what changed in the library. Find where the server describes what a valid form is, and look at how it asks for a required field.",
+    "`server/src/validators.js` lists the constraints of every form, and each required field says `presence: { message: ... }`. Since 0.12.0 that only refuses a field that is missing (`undefined` or `null`). In `node_modules/validate.js/validate.js`, the `presence` validator reads `options.allowEmpty !== false ? !v.isDefined(value) : v.isEmpty(value)`, and `isEmpty` is true for a string of spaces.",
+    "Add `allowEmpty: false` to the `presence` of every required text: `firstName`, `lastName`, `email`, the plan's `name` and `description`, the payment's `method`, the freeze's `from` and `until`. Keep the messages. Numbers and ids (`planId`, `priceCents`) can stay as they are: an empty string is not a number, and their own validators refuse it."
+  ]
+}

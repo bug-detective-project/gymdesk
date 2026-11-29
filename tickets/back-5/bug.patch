@@ -1,0 +1,60 @@
+diff --git a/server/src/validators.js b/server/src/validators.js
+index 495adf4..935b160 100644
+--- a/server/src/validators.js
++++ b/server/src/validators.js
+@@ -36,15 +36,15 @@ validate.validators.day = function (value, options) {
+ 
+ const NAME = {
+   firstName: {
+-    presence: { allowEmpty: false, message: '^Enter the first name' },
++    presence: { message: '^Enter the first name' },
+     length: { maximum: 60, message: '^The first name is too long' },
+   },
+   lastName: {
+-    presence: { allowEmpty: false, message: '^Enter the last name' },
++    presence: { message: '^Enter the last name' },
+     length: { maximum: 60, message: '^The last name is too long' },
+   },
+   email: {
+-    presence: { allowEmpty: false, message: '^Enter the e-mail' },
++    presence: { message: '^Enter the e-mail' },
+     emailAddress: { message: '^Enter an e-mail address like name@example.com' },
+   },
+   phone: {
+@@ -81,11 +81,11 @@ export const contactConstraints = {
+ 
+ export const planConstraints = {
+   name: {
+-    presence: { allowEmpty: false, message: '^Enter the name of the plan' },
++    presence: { message: '^Enter the name of the plan' },
+     length: { maximum: 60, message: '^The name is too long' },
+   },
+   description: {
+-    presence: { allowEmpty: false, message: '^Enter a description: it is what the desk reads to the member' },
++    presence: { message: '^Enter a description: it is what the desk reads to the member' },
+     length: { maximum: 200, message: '^The description is too long' },
+   },
+   priceCents: {
+@@ -118,7 +118,7 @@ export const paymentConstraints = {
+     numericality: { onlyInteger: true, message: '^Choose the member' },
+   },
+   method: {
+-    presence: { allowEmpty: false, message: '^Choose card, cash or bank transfer' },
++    presence: { message: '^Choose card, cash or bank transfer' },
+     inclusion: { within: ['card', 'cash', 'transfer'], message: '^Choose card, cash or bank transfer' },
+   },
+   paidOn: {
+@@ -131,11 +131,11 @@ export const paymentConstraints = {
+ 
+ export const freezeConstraints = {
+   from: {
+-    presence: { allowEmpty: false, message: '^Enter the first day of the freeze' },
++    presence: { message: '^Enter the first day of the freeze' },
+     day: { message: '^Enter the first day of the freeze as a date' },
+   },
+   until: {
+-    presence: { allowEmpty: false, message: '^Enter the last day of the freeze' },
++    presence: { message: '^Enter the last day of the freeze' },
+     day: { message: '^Enter the last day of the freeze as a date' },
+   },
+ };

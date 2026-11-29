@@ -1,0 +1,13 @@
+{
+  "type": "upgrade",
+  "skills": {
+    "en": [
+      "Upgrading dependencies",
+      "Using libraries correctly"
+    ],
+    "pt": [
+      "Atualização de dependências",
+      "Usar bibliotecas corretamente"
+    ]
+  }
+}

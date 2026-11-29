@@ -1,0 +1,7 @@
+{
+  "hints": [
+    "O card diz o que mudou na biblioteca. Ache onde o servidor descreve o que é um formulário válido, e veja como ele pede um campo obrigatório.",
+    "O `server/src/validators.js` lista as restrições de cada formulário, e cada campo obrigatório diz `presence: { message: ... }`. Desde a 0.12.0 isso só recusa um campo ausente (`undefined` ou `null`). Em `node_modules/validate.js/validate.js`, o validador `presence` lê `options.allowEmpty !== false ? !v.isDefined(value) : v.isEmpty(value)`, e o `isEmpty` é verdadeiro para um texto só de espaços.",
+    "Acrescente `allowEmpty: false` ao `presence` de todo texto obrigatório: `firstName`, `lastName`, `email`, o `name` e a `description` do plano, o `method` do pagamento, o `from` e o `until` do congelamento. Mantenha as mensagens. Números e ids (`planId`, `priceCents`) podem ficar como estão: um texto vazio não é número, e os validadores deles recusam."
+  ]
+}

@@ -1,0 +1,112 @@
+diff --git a/server/src/validators.js b/server/src/validators.js
+index 935b160..495adf4 100644
+--- a/server/src/validators.js
++++ b/server/src/validators.js
+@@ -36,15 +36,15 @@ validate.validators.day = function (value, options) {
+ 
+ const NAME = {
+   firstName: {
+-    presence: { message: '^Enter the first name' },
++    presence: { allowEmpty: false, message: '^Enter the first name' },
+     length: { maximum: 60, message: '^The first name is too long' },
+   },
+   lastName: {
+-    presence: { message: '^Enter the last name' },
++    presence: { allowEmpty: false, message: '^Enter the last name' },
+     length: { maximum: 60, message: '^The last name is too long' },
+   },
+   email: {
+-    presence: { message: '^Enter the e-mail' },
++    presence: { allowEmpty: false, message: '^Enter the e-mail' },
+     emailAddress: { message: '^Enter an e-mail address like name@example.com' },
+   },
+   phone: {
+@@ -81,11 +81,11 @@ export const contactConstraints = {
+ 
+ export const planConstraints = {
+   name: {
+-    presence: { message: '^Enter the name of the plan' },
++    presence: { allowEmpty: false, message: '^Enter the name of the plan' },
+     length: { maximum: 60, message: '^The name is too long' },
+   },
+   description: {
+-    presence: { message: '^Enter a description: it is what the desk reads to the member' },
++    presence: { allowEmpty: false, message: '^Enter a description: it is what the desk reads to the member' },
+     length: { maximum: 200, message: '^The description is too long' },
+   },
+   priceCents: {
+@@ -118,7 +118,7 @@ export const paymentConstraints = {
+     numericality: { onlyInteger: true, message: '^Choose the member' },
+   },
+   method: {
+-    presence: { message: '^Choose card, cash or bank transfer' },
++    presence: { allowEmpty: false, message: '^Choose card, cash or bank transfer' },
+     inclusion: { within: ['card', 'cash', 'transfer'], message: '^Choose card, cash or bank transfer' },
+   },
+   paidOn: {
+@@ -131,11 +131,11 @@ export const paymentConstraints = {
+ 
+ export const freezeConstraints = {
+   from: {
+-    presence: { message: '^Enter the first day of the freeze' },
++    presence: { allowEmpty: false, message: '^Enter the first day of the freeze' },
+     day: { message: '^Enter the first day of the freeze as a date' },
+   },
+   until: {
+-    presence: { message: '^Enter the last day of the freeze' },
++    presence: { allowEmpty: false, message: '^Enter the last day of the freeze' },
+     day: { message: '^Enter the last day of the freeze as a date' },
+   },
+ };
+diff --git a/server/src/validatorsBlank.test.js b/server/src/validatorsBlank.test.js
+new file mode 100644
+index 0000000..c0385c8
+--- /dev/null
++++ b/server/src/validatorsBlank.test.js
+@@ -0,0 +1,46 @@
++import { describe, expect, it } from 'vitest';
++import { useApi } from './test/api.js';
++import { check, contactConstraints, memberConstraints, planConstraints } from './validators.js';
++
++const member = { firstName: 'Jordan', lastName: 'Reyes', email: 'jordan.reyes@example.com', phone: '(720) 555-0119', birthday: '1998-04-17', homeLocationId: 1, planId: 2, method: 'card' };
++const plan = { name: 'Weekend Monthly', kind: 'monthly', priceCents: 2900, description: 'Saturdays and Sundays only.' };
++const BLANKS = ['', '   '];
++
++describe('a required text that is empty or only spaces is refused', () => {
++  const api = useApi({ database: true });
++
++  it('the names of a member and of a contact', () => {
++    for (const blank of BLANKS) {
++      expect(check({ ...member, firstName: blank }, memberConstraints)).toEqual({ firstName: 'Enter the first name' });
++      expect(check({ ...member, lastName: blank }, memberConstraints)).toEqual({ lastName: 'Enter the last name' });
++      expect(check({ ...member, lastName: blank }, contactConstraints)).toHaveProperty('lastName', 'Enter the last name');
++    }
++  });
++
++  it('the name and the description of a plan', () => {
++    for (const blank of BLANKS) {
++      expect(check({ ...plan, name: blank }, planConstraints)).toEqual({ name: 'Enter the name of the plan' });
++      expect(check({ ...plan, description: blank }, planConstraints)).toEqual({ description: 'Enter a description: it is what the desk reads to the member' });
++    }
++  });
++
++  it('the API refuses a new member with a blank last name and creates nobody', async () => {
++    const { status, body } = await api.post('/api/members', { ...member, lastName: '   ' });
++    expect(status).toBe(422);
++    expect(body.fields).toEqual({ lastName: 'Enter the last name' });
++    expect((await api.get('/api/members')).body.members).toHaveLength(80);
++  });
++
++  it('the API refuses a contact saved with an empty first name', async () => {
++    const marcus = await api.member('Marcus', 'Bell');
++    const { status, body } = await api.put(`/api/members/${marcus.id}`, { firstName: '', lastName: 'Bell', email: 'marcus.bell@example.com' });
++    expect(status).toBe(422);
++    expect(body.fields).toHaveProperty('firstName', 'Enter the first name');
++  });
++
++  it('the API refuses a plan with a blank description', async () => {
++    const { status, body } = await api.post('/api/plans', { ...plan, description: '   ' });
++    expect(status).toBe(422);
++    expect(body.fields).toEqual({ description: 'Enter a description: it is what the desk reads to the member' });
++  });
++});
