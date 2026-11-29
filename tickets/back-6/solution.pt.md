@@ -5,7 +5,7 @@
 ## Passo a passo
 
 1. **Reproduza.** `curl -s "localhost:3001/api/members?sort=name"`: de la Cruz, van der Berg e Álvarez no fim.
-2. **Pergunte ao banco.** `psql "$DATABASE_URL" -c 'show lc_collate'` responde `C`.
+2. **Pergunte ao banco.** `psql "$DATABASE_URL" -c 'select datcollate from pg_database where datname = current_database()'` responde `C`.
 3. **Ache a consulta.** O `ORDER_BY.name` em `routes/members.js` monta o `ORDER BY`; o comentário em cima diz "the database sorts the names".
 4. **Dê nome à ordenação:**
 

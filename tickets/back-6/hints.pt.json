@@ -1,6 +1,6 @@
 {
   "hints": [
-    "A ordem vem do servidor: a tela mostra a lista como ela chega. Ache a consulta por trás de `GET /api/members?sort=name` e pergunte quem decide ali como dois textos se comparam. Depois pergunte ao banco como ele foi criado: `psql \"$DATABASE_URL\" -c 'show lc_collate'`.",
+    "A ordem vem do servidor: a tela mostra a lista como ela chega. Ache a consulta por trás de `GET /api/members?sort=name` e pergunte quem decide ali como dois textos se comparam. Depois pergunte ao banco como ele foi criado: `psql \"$DATABASE_URL\" -c 'select datcollate from pg_database where datname = current_database()'`.",
     "O `ORDER BY m.last_name` em `server/src/routes/members.js` usa a ordenação (collation) do banco. Este foi criado com `C`, que compara bytes: maiúsculas antes de minúsculas, e letras com acento depois do `z`. O comentário em cima da consulta diz que o banco ordena os nomes, o que é verdade, e é o problema. Num banco criado com uma localidade em inglês a mesma consulta dá a ordem que o desenvolvedor viu.",
     "Diga na consulta como os nomes se comparam, para ela deixar de depender de como o banco foi criado: `ORDER BY m.last_name COLLATE \"en-US-x-icu\" ASC, m.first_name COLLATE \"en-US-x-icu\" ASC` (as ordenações ICU vêm com o PostgreSQL; `select collname from pg_collation where collname like 'en-US%'` lista elas). Mantenha a direção para Z a A, e deixe a ordenação pela última visita como está."
   ]
