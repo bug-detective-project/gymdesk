@@ -1,0 +1,7 @@
+{
+  "hints": [
+    "A tabela por unidade está certa e o total não, então os dois saem de consultas diferentes. Ache a função por trás de `GET /api/reports/attendance` e compare a consulta dos dias com a das unidades. Não confie nos comentários pelo caminho.",
+    "Em `server/src/services/attendance.js`, a consulta por dia junta `visits` com os `payments` pagos no período e conta `*`: uma linha por visita **por pagamento**. Um aluno com dois pagamentos vira duas linhas, e o mesmo acontece com um segundo check-in no mesmo dia, ou uma segunda academia. O comentário em cima diz o que ela faz de fato, não o que é uma visita.",
+    "Conte o que uma visita é: um aluno, numa unidade, num dia, sem junção com os pagamentos (o relatório nem usa). Para os dias e o total, é `countDistinct` do aluno por dia (quem foi a duas academias é um no total); a consulta das unidades já conta `distinct (member_id, day)`. Conserte o comentário também, para o próximo leitor não ser enganado."
+  ]
+}

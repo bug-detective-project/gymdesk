@@ -1,0 +1,19 @@
+diff --git a/server/src/services/attendance.js b/server/src/services/attendance.js
+index 2ffdc00..147596e 100644
+--- a/server/src/services/attendance.js
++++ b/server/src/services/attendance.js
+@@ -22,7 +22,13 @@ export async function attendance({ days, locationId }, today) {
+   };
+ 
+   // counts every check-in
+-  const perDay = await inPeriod(knex('visits')).groupBy('day').select('day').countDistinct({ visits: 'member_id' });
++  const perDay = await inPeriod(knex('visits'))
++    .leftJoin('payments', function () {
++      this.on('payments.member_id', 'visits.member_id').andOnBetween('payments.paid_on', [from, today]);
++    })
++    .groupBy('day')
++    .select('day')
++    .count({ visits: '*' });
+   const visitsOn = new Map(perDay.map((row) => [row.day, Number(row.visits)]));
+   const byDay = Array.from({ length: days }, (_item, index) => {
+     const day = addDays(from, index);

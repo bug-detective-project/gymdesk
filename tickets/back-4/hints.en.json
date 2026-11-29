@@ -1,0 +1,7 @@
+{
+  "hints": [
+    "The table by location is right and the total is not, so the two are worked out by different queries. Find the function behind `GET /api/reports/attendance` and compare the query of the days with the query of the locations. Do not trust the comments on the way.",
+    "In `server/src/services/attendance.js`, the query by day joins `visits` with `payments` paid in the period and counts `*`: one row per visit **per payment**. A member with two payments becomes two rows, and so does a second check-in on the same day, or a second gym. The comment above it says what it actually does, not what a visit is.",
+    "Count what a visit is: one member at one location on one day, with no join to the payments (the report does not use them). For the days and the total, that is `countDistinct` of the member per day (a member at two gyms is one in the total); the query of the locations already counts `distinct (member_id, day)`. Fix the comment too, so the next reader is not misled."
+  ]
+}
