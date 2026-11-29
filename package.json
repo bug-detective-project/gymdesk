@@ -1,0 +1,48 @@
+{
+  "name": "gymdesk-qa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bugDetective": {
+    "project": {
+      "id": "gymdesk",
+      "name": "GymDesk",
+      "difficulty": "intermediate",
+      "stack": {
+        "frontend": "React · Redux · Redux Toolkit",
+        "backend": "Node.js · Express · REST",
+        "database": "PostgreSQL · Knex · SQL"
+      },
+      "services": {
+        "db": {
+          "image": "postgres:17",
+          "memory": "256m",
+          "env": {
+            "POSTGRES_PASSWORD": "gymdesk",
+            "POSTGRES_DB": "gymdesk",
+            "POSTGRES_INITDB_ARGS": "--locale=C --encoding=UTF8"
+          },
+          "variables": {
+            "DATABASE_URL": "postgres://postgres:gymdesk@{{host}}:{{port}}/gymdesk"
+          }
+        }
+      }
+    }
+  },
+  "engines": {
+    "node": ">=26.12.1"
+  },
+  "scripts": {
+    "qa": "node run.ts",
+    "typecheck": "tsc --noEmit",
+    "postinstall": "playwright install chromium",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@bug-detective/catalog": "github:bug-detective-project/catalog#v1.10.0",
+    "@playwright/test": "1.64.1",
+    "@types/node": "26.6.5",
+    "typescript": "7.0.2",
+    "vitest": "5.0.5"
+  }
+}

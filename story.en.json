@@ -1,0 +1,55 @@
+{
+  "client": {
+    "name": "Tallgrass Fitness",
+    "about": "Tallgrass Fitness is a chain of three gyms in Colorado: Denver LoDo, Boulder and Fort Collins. Every plan works in the three. GymDesk is the back office the chain has run on for five years: the turnstile at the front desk, the members and their plans, the dues, and the attendance report the managers read every Monday.",
+    "contacts": "Nadia Brooks (front desk lead, Denver LoDo), Carmen Ellis (operations manager) and Tom Brennan (owner) report the tickets.",
+    "reporters": [
+      {
+        "name": "Nadia Brooks",
+        "role": "Front desk lead"
+      },
+      {
+        "name": "Carmen Ellis",
+        "role": "Operations manager"
+      },
+      {
+        "name": "Tom Brennan",
+        "role": "Owner"
+      }
+    ]
+  },
+  "project": {
+    "name": "GymDesk",
+    "about": "The back office of a gym chain, five years old: the turnstile's check-in, members, plans, dues and the attendance report. The code grew in three eras and shows it: JavaScript classes with classic Redux next to TypeScript with hooks and Redux Toolkit, hand-written SQL next to Knex. The data lives in PostgreSQL.",
+    "stack": "React, Vite, classic Redux and Redux Toolkit, JavaScript and TypeScript, global CSS; Node.js, Express, Knex and hand-written SQL, validate.js; PostgreSQL",
+    "skills": [
+      "Finding your way in a large codebase",
+      "Global and shared state",
+      "Language and types",
+      "The language's execution model",
+      "Fixing and refactoring without breaking the rest",
+      "Upgrading dependencies",
+      "Closing the class of the bug",
+      "Repairing the data the bug damaged",
+      "Migrations and schema changes",
+      "Fixing the cause, not the symptom",
+      "Databases and queries",
+      "Differences between environments"
+    ]
+  },
+  "messages": {
+    "welcome": {
+      "subject": "Welcome to the GymDesk project!",
+      "body": "Hi, and welcome aboard!\n\nI'm Rafaela, the engineering manager here. You're joining **GymDesk**, the back office of **Tallgrass Fitness**, a chain of three gyms in Colorado. Nadia runs the front desk in Denver LoDo, Carmen keeps the plans, the dues and the reports, and Tom owns the chain. When something is wrong, Nadia usually sees it first, at the turnstile, with a member waiting.\n\nA word about the code: GymDesk is five years old and was written by different people at different times. Some screens are JavaScript classes with classic Redux, newer ones are TypeScript with hooks and Redux Toolkit; some queries are SQL by hand, others use Knex. Not every name says what the code does, and not every comment is still true. Read the code before you trust it.\n\nHere's how we work:\n\n- Your tickets show up on the **Board**. Take one at a time: drag it to **In Progress** when you start, and to **In QA** when you think it's done. Most tickets are bugs to fix; one asks you to reorganize code without changing what it does, and one is about a library that was upgraded.\n- The code lives in your workspace container. **Open in VS Code** attaches your editor to it, with Node, the terminal and the debugger already set up. Run `npm run dev` in the VS Code terminal and use **Open app in browser** to try GymDesk. There is no sign-in: the desk picks its gym at the top of the screen.\n- This project has a **PostgreSQL** database running next to your workspace; the Dashboard shows whether it is ready. To look inside, run `psql \"$DATABASE_URL\"` in the VS Code terminal, and `npm run db:reset` puts the sample chain back whenever you want a clean start.\n- Money is whole cents everywhere; only a screen turns it into dollars. If the layout of the code is new to you, read `README.md` first: it says where each kind of code lives.\n- QA runs the project tests first, then checks the ticket itself. If something fails, the card comes back with notes.\n- Stuck? Message **Priya** from the ticket. She'll point you in the right direction, one hint at a time.\n\nWhen you're ready, click **Get next assignment**. I picked a nice first one for you.\n\nRafaela"
+    },
+    "assignments": {},
+    "completion": {
+      "subject": "GymDesk: project done!",
+      "body": "You completed the whole {{track}} track of GymDesk, so this project is done on your side. Nadia says the line at the turnstile moves again, and Carmen trusts the Monday report for the first time in months.\n\nYou can keep going with the other tracks of GymDesk whenever you like. New projects are on their way too.\n\nThanks for the effort.\n\nRafaela"
+    },
+    "trackCompletion": {
+      "subject": "The {{track}} track is done!",
+      "body": "You closed every {{track}} ticket of GymDesk. Tom noticed: nobody has called him about the system this week.\n\nThanks for the effort.\n\nRafaela"
+    }
+  }
+}

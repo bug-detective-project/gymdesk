@@ -1,0 +1,55 @@
+{
+  "client": {
+    "name": "Tallgrass Fitness",
+    "about": "A Tallgrass Fitness é uma rede de três academias no Colorado: Denver LoDo, Boulder e Fort Collins. Todo plano vale nas três. O GymDesk é o sistema interno em que a rede roda há cinco anos: a catraca da recepção, os alunos e os planos deles, as mensalidades e o relatório de frequência que a gerência lê toda segunda-feira.",
+    "contacts": "Nadia Brooks (líder da recepção, Denver LoDo), Carmen Ellis (gerente de operações) e Tom Brennan (dono da rede) reportam os tickets.",
+    "reporters": [
+      {
+        "name": "Nadia Brooks",
+        "role": "Líder da recepção"
+      },
+      {
+        "name": "Carmen Ellis",
+        "role": "Gerente de operações"
+      },
+      {
+        "name": "Tom Brennan",
+        "role": "Dono da rede"
+      }
+    ]
+  },
+  "project": {
+    "name": "GymDesk",
+    "about": "O sistema interno de uma rede de academias, com cinco anos: o check-in da catraca, alunos, planos, mensalidades e o relatório de frequência. O código cresceu em três épocas e isso aparece: classes em JavaScript com Redux clássico ao lado de TypeScript com hooks e Redux Toolkit, SQL escrito à mão ao lado do Knex. Os dados ficam no PostgreSQL.",
+    "stack": "React, Vite, Redux clássico e Redux Toolkit, JavaScript e TypeScript, CSS global; Node.js, Express, Knex e SQL à mão, validate.js; PostgreSQL",
+    "skills": [
+      "Navegar em código grande",
+      "Estado global e compartilhado",
+      "Linguagem e tipos",
+      "Modelo de execução da linguagem",
+      "Corrigir e refatorar sem quebrar o resto",
+      "Atualização de dependências",
+      "Fechar a classe do bug",
+      "Consertar os dados que o bug estragou",
+      "Migrações e evolução do esquema",
+      "Corrigir a causa, não o sintoma",
+      "Banco de dados e consultas",
+      "Diferenças de ambiente"
+    ]
+  },
+  "messages": {
+    "welcome": {
+      "subject": "Boas-vindas ao projeto GymDesk!",
+      "body": "Oi, e boas-vindas!\n\nEu sou a Rafaela, gerente de engenharia aqui. Você está entrando no **GymDesk**, o sistema interno da **Tallgrass Fitness**, uma rede de três academias no Colorado. A Nadia cuida da recepção em Denver LoDo, a Carmen cuida dos planos, das mensalidades e dos relatórios, e o Tom é o dono da rede. Quando algo está errado, quem costuma ver primeiro é a Nadia, na catraca, com um aluno esperando.\n\nUma palavra sobre o código: o GymDesk tem cinco anos e foi escrito por pessoas diferentes em épocas diferentes. Algumas telas são classes em JavaScript com Redux clássico, as mais novas são TypeScript com hooks e Redux Toolkit; algumas consultas são SQL à mão, outras usam o Knex. Nem todo nome diz o que o código faz, e nem todo comentário continua verdadeiro. Leia o código antes de confiar nele.\n\nComo a gente trabalha:\n\n- Seus tickets aparecem no **Board**. Pegue um de cada vez: arraste para **In Progress** quando começar e para **In QA** quando achar que terminou. A maioria dos tickets é de bug para consertar; um pede para reorganizar código sem mudar o que ele faz, e um é sobre uma biblioteca que foi atualizada.\n- O código fica no contêiner do seu workspace. **Open in VS Code** conecta o editor a ele, com o Node, o terminal e o depurador já configurados. Rode `npm run dev` no terminal do VS Code e use **Open app in browser** para usar o GymDesk. Não tem login: a recepção escolhe a academia no topo da tela.\n- Este projeto tem um banco **PostgreSQL** rodando ao lado do seu workspace; o Dashboard mostra se ele está pronto. Para olhar dentro, rode `psql \"$DATABASE_URL\"` no terminal do VS Code, e `npm run db:reset` traz a rede de exemplo de volta sempre que você quiser começar do zero.\n- Dinheiro é sempre em centavos inteiros; só a tela transforma em dólares. Se a organização do código for nova para você, leia o `README.md` primeiro: ele diz onde fica cada tipo de código.\n- O QA roda primeiro os testes do projeto e depois confere o próprio ticket. Se algo falhar, o card volta com observações.\n- Travou? Mande mensagem para a **Priya** pelo ticket. Ela vai apontar o caminho, uma dica de cada vez.\n\nQuando estiver pronto, clique em **Get next assignment**. Escolhi um bom primeiro ticket para você.\n\nRafaela"
+    },
+    "assignments": {},
+    "completion": {
+      "subject": "GymDesk: projeto concluído!",
+      "body": "Você concluiu toda a trilha {{track}} do GymDesk, então este projeto está terminado do seu lado. A Nadia diz que a fila da catraca voltou a andar, e a Carmen confia no relatório de segunda pela primeira vez em meses.\n\nVocê pode seguir com as outras trilhas do GymDesk quando quiser. Novos projetos também estão a caminho.\n\nObrigada pelo esforço.\n\nRafaela"
+    },
+    "trackCompletion": {
+      "subject": "A trilha {{track}} está concluída!",
+      "body": "Você fechou todos os tickets {{track}} do GymDesk. O Tom percebeu: ninguém ligou para ele por causa do sistema esta semana.\n\nObrigada pelo esforço.\n\nRafaela"
+    }
+  }
+}
