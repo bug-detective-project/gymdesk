@@ -11,7 +11,7 @@ import { loadProfile, saveContact } from '../../store/memberProfileSlice.ts';
 import type { Location } from '../../types.ts';
 import { formatDay, formatDayTime, formatTime } from '../../utils/format';
 import { formatMoney } from '../../utils/money.ts';
-import { stayText } from '../../utils/text.ts';
+import { maskPhone, stayText } from '../../utils/text.ts';
 import { CancelMembership } from './CancelMembership.tsx';
 import { ChangePlan } from './ChangePlan.tsx';
 import { Freeze } from './Freeze.tsx';
@@ -70,7 +70,7 @@ function EditContact({ member, onClose }: any) {
         <Field label="First name" {...field('firstName')} />
         <Field label="Last name" {...field('lastName')} />
         <Field label="Email" type="email" wide {...field('email')} />
-        <Field label="Phone" {...field('phone')} />
+        <Field label="Phone" type="tel" inputMode="tel" placeholder="(303) 555-0100" {...field('phone')} onChange={(event) => setValues({ ...values, phone: maskPhone(event.target.value) })} />
         <Field label="Birthday" type="date" {...field('birthday')} />
         <Field label="Emergency contact" wide {...field('emergencyContact')} />
         {error && (

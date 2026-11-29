@@ -91,8 +91,10 @@ describe('the profile of a member', () => {
     await user.click(await screen.findByRole('button', { name: 'Edit' }));
     const dialog = screen.getByRole('dialog', { name: 'Edit contact' });
     const phone = within(dialog).getByRole('textbox', { name: 'Phone' });
+    expect(phone).toHaveAttribute('inputmode', 'tel');
     await user.clear(phone);
-    await user.type(phone, '(303) 555-0150');
+    await user.type(phone, '3035550150');
+    expect(phone).toHaveValue('(303) 555-0150');
     await user.click(within(dialog).getByRole('button', { name: 'Save contact' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(screen.getByText('(303) 555-0150')).toBeInTheDocument();

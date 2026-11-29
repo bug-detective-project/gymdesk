@@ -7,6 +7,7 @@ import { Icon } from '../../components/Icon';
 import { PriceLines } from '../../components/PriceLines';
 import { fetchMembers } from '../../redux/actions/memberActions';
 import { formatDay, formatMoney } from '../../utils/format';
+import { maskPhone } from '../../utils/text';
 
 function planLabel(plan) {
   if (plan.kind === 'annual') {
@@ -137,7 +138,16 @@ class AddMember extends React.Component {
               <Field label="First name" name="firstName" value={state.firstName} onChange={this.onChange} error={state.fields.firstName} />
               <Field label="Last name" name="lastName" value={state.lastName} onChange={this.onChange} error={state.fields.lastName} />
               <Field label="Email" name="email" type="email" value={state.email} onChange={this.onChange} error={state.fields.email} />
-              <Field label="Phone" name="phone" value={state.phone} onChange={this.onChange} error={state.fields.phone} />
+              <Field
+                label="Phone"
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                placeholder="(303) 555-0100"
+                value={state.phone}
+                onChange={(event) => this.setState({ phone: maskPhone(event.target.value) })}
+                error={state.fields.phone}
+              />
               <Field label="Birthday" name="birthday" type="date" value={state.birthday} onChange={this.onChange} error={state.fields.birthday} />
               <Field label="Home location" name="homeLocationId" as="select" value={String(state.homeLocationId)} onChange={this.onChange} error={state.fields.homeLocationId}>
                 {state.locations.map(function (location) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hourRange, plural, stayText } from './text.ts';
+import { hourRange, maskPhone, plural, stayText } from './text.ts';
 
 describe('the words the screens share', () => {
   it('counts one thing and many things', () => {
@@ -19,5 +19,19 @@ describe('the words the screens share', () => {
     expect(stayText(52)).toBe('52 min');
     expect(stayText(68)).toBe('1 h 08 min');
     expect(stayText(120)).toBe('2 h 00 min');
+  });
+
+  it('writes a phone as the desk types it, in the US format', () => {
+    expect(maskPhone('')).toBe('');
+    expect(maskPhone('3')).toBe('(3');
+    expect(maskPhone('303')).toBe('(303');
+    expect(maskPhone('3035')).toBe('(303) 5');
+    expect(maskPhone('303555')).toBe('(303) 555');
+    expect(maskPhone('3035550')).toBe('(303) 555-0');
+    expect(maskPhone('3035550142')).toBe('(303) 555-0142');
+    expect(maskPhone('(303) 555-0142')).toBe('(303) 555-0142');
+    expect(maskPhone('303.555.0142 ext')).toBe('(303) 555-0142');
+    expect(maskPhone('30355501429')).toBe('(303) 555-0142');
+    expect(maskPhone('+1 303 555 0142')).toBe('(303) 555-0142');
   });
 });

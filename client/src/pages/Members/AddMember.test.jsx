@@ -57,13 +57,17 @@ describe('the Add member screen', () => {
     });
     await screen.findByRole('combobox', { name: 'Plan' });
     await fill(user);
+    const phone = screen.getByRole('textbox', { name: 'Phone' });
+    expect(phone).toHaveAttribute('inputmode', 'tel');
+    await user.type(phone, '720x5550199');
+    expect(phone).toHaveValue('(720) 555-0199');
     await user.click(screen.getByRole('button', { name: 'Add member' }));
     await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/members/81'));
     expect(api.sent('POST /api/members')[0].body).toEqual({
       firstName: 'Jordan',
       lastName: 'Reyes',
       email: 'jordan.reyes@example.com',
-      phone: '',
+      phone: '(720) 555-0199',
       birthday: '',
       homeLocationId: 1,
       planId: 1,

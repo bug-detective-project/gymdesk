@@ -15,3 +15,25 @@ export function hourRange(hour: number): string {
 export function stayText(minutes: number): string {
   return minutes >= 60 ? `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} min` : `${minutes} min`;
 }
+
+/**
+ * A US phone written as it is typed: the digits only, at most ten (a leading country code 1 is
+ * dropped), shaped as "(303) 555-0142". A partial number keeps its shape: "(303) 55".
+ */
+export function maskPhone(text: string): string {
+  let digits = text.replace(/\D/g, '');
+  if (digits.length > 10 && digits.startsWith('1')) {
+    digits = digits.slice(1);
+  }
+  digits = digits.slice(0, 10);
+  if (digits.length === 0) {
+    return '';
+  }
+  if (digits.length <= 3) {
+    return `(${digits}`;
+  }
+  if (digits.length <= 6) {
+    return `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
+  }
+  return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+}
